@@ -18,12 +18,12 @@
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:40px;
   --r-sm:6px; --r:8px; --r-md:10px; --r-lg:12px;
   --dur:160ms; --dur-fast:120ms; --dur-slow:220ms; --ease:cubic-bezier(.2,.8,.2,1);
-  --side-w:236px; --insp-w:328px;
+  --side-w:224px; --insp-w:340px;
 }
 [data-theme="dark"]{
   --bg:#0C0D10; --side:#111216; --panel:#17191F; --elev:#1E2027; --elev2:#252832; --elev3:#2C2F3A;
   --border:#292C35; --border-strong:#383C48;
-  --text:#F5F5F7; --text2:#A1A1AA; --text3:#71717A;
+  --text:#F5F5F7; --text2:#B4B4BD; --text3:#8A8A95;
   --success:#34D399; --error:#F87171; --warn:#FBBF24;
   --accent:#A78BFA; --on-accent:#0C0D10;
   --shadow:0 16px 48px rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .02);
@@ -32,7 +32,7 @@
 [data-theme="light"]{
   --bg:#F6F6F7; --side:#EEEEF1; --panel:#FFFFFF; --elev:#F4F4F5; --elev2:#EBEBEE; --elev3:#E2E2E6;
   --border:#E3E3E8; --border-strong:#CFCFD6;
-  --text:#18181B; --text2:#52525B; --text3:#71717A;
+  --text:#18181B; --text2:#4A4A52; --text3:#6B6B75;
   --success:#059669; --error:#DC2626; --warn:#B45309;
   --accent:#7C3AED; --on-accent:#FFFFFF;
   --shadow:0 16px 48px rgb(20 20 30 / .14), 0 0 0 1px rgb(0 0 0 / .03);
@@ -51,7 +51,7 @@
    Base
    ===================================================================== */
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:13.5px/1.45 var(--font);-webkit-font-smoothing:antialiased}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:14px/1.45 var(--font);-webkit-font-smoothing:antialiased}
 body{overflow:hidden}
 /* 4K / very wide screens at 100% scaling: scale the whole UI up instead of leaving empty space */
 @media (min-width:2400px) and (max-resolution:1.2dppx){ body{zoom:1.25} }
@@ -79,7 +79,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 /* =====================================================================
    Components
    ===================================================================== */
-.btn{height:32px;padding:0 12px;border-radius:var(--r);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font-weight:600;font-size:13px;white-space:nowrap;
+.btn{height:32px;padding:0 14px;border-radius:var(--r);display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);font-weight:600;font-size:13px;white-space:nowrap;
   background:var(--elev);border:1px solid var(--border);color:var(--text);transition:background var(--dur-fast),border-color var(--dur-fast),transform var(--dur-fast)}
 .btn:hover:not(:disabled){background:var(--elev2);border-color:var(--border-strong)}
 .btn:active:not(:disabled){transform:translateY(1px)}
@@ -125,11 +125,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .dot{width:7px;height:7px;border-radius:50%;background:currentColor;flex:none}
 .live-dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px var(--success-weak);flex:none}
 .tag{font-size:10.5px;font-weight:600;letter-spacing:.02em;color:var(--text3)}
-.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 4px 0 6px;border-radius:var(--r-sm);font-size:12px;background:var(--elev);border:1px solid var(--border);color:var(--text)}
-.chip .x{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:var(--text3)}
-.chip .x:hover{background:var(--error-weak);color:var(--error)}
-.chip.add{border-style:dashed;color:var(--text2);padding:0 8px;background:transparent}
-.chip.add:hover{border-color:var(--accent);color:var(--text)}
 
 .appic{--sz:28px;--h:250;position:relative;width:var(--sz);height:var(--sz);flex:none;border-radius:calc(var(--sz) * .28);display:grid;place-items:center;overflow:hidden;
   font-weight:700;font-size:calc(var(--sz) * .42);background:hsl(var(--h) 28% 21%);color:hsl(var(--h) 85% 80%)}
@@ -144,216 +139,195 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .note b{color:var(--text)}
 
 /* =====================================================================
-   Shell — three columns
+   Shell — sidebar · workspace · editor
    ===================================================================== */
 .shell{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr) var(--insp-w);height:100vh;transition:grid-template-columns var(--dur-slow) var(--ease)}
 .shell.collapsed{--side-w:64px}
-@media (min-width:1800px){ .shell{--insp-w:360px} }
+.shell.resizing{transition:none;user-select:none;cursor:col-resize}
 
 /* ---------- left sidebar ---------- */
 .side{background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
-.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 var(--s3) 0 var(--s4);flex:none}
+.brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 var(--s2) 0 var(--s4);flex:none}
 .brand img{width:26px;height:26px;border-radius:7px;flex:none}
 .brand .nm{font:650 15px/1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
-.brand .ver{font-size:11px;color:var(--text3);margin-top:3px;white-space:nowrap}
-.brand .sp{min-width:0}
-.status{margin:0 var(--s3) var(--s3);display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:var(--r-md);background:var(--panel);border:1px solid var(--border);flex:none}
-.status .st-dot{width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 3px var(--success-weak);flex:none;transition:background var(--dur)}
-.status.off .st-dot{background:var(--warn);box-shadow:0 0 0 3px var(--warn-weak)}
-.status b{font-size:12.5px;font-weight:600;white-space:nowrap}
-.status small{display:block;font-size:11px;color:var(--text3);white-space:nowrap}
-.status .txt{min-width:0;flex:1;overflow:hidden}
-.search{margin:0 var(--s3) var(--s2);position:relative;flex:none}
-.search .ic{position:absolute;left:9px;top:8px;color:var(--text3)}
-.search input{height:32px;padding-left:30px;background:var(--panel);font-size:12.5px}
-.search kbd{position:absolute;right:8px;top:8px;font:600 10px/16px var(--mono);color:var(--text3);border:1px solid var(--border);border-radius:4px;padding:0 4px;pointer-events:none}
+.master{margin:0 var(--s2) var(--s2);display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 12px;border-radius:var(--r);flex:none;cursor:pointer;transition:background var(--dur-fast)}
+.master:hover{background:var(--elev)}
+.master .st-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex:none;transition:background var(--dur)}
+.master.off .st-dot{background:var(--warn)}
+.master .txt{flex:1;min-width:0;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.master .state{font-size:12.5px;color:var(--text2);white-space:nowrap}
+.master.off .state{color:var(--warn)}
 .plist{flex:1;min-height:0;overflow:auto;padding:0 var(--s2) var(--s2)}
-.sect-label{display:flex;align-items:center;justify-content:space-between;height:28px;padding:0 var(--s2) 0 10px;margin-top:var(--s2);font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--text3)}
+.sect-label{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 4px 0 12px;margin-top:var(--s2);font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
 .sect-label .btn{color:var(--text3)}
-.pitem{position:relative;width:100%;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:var(--r);text-align:left;transition:background var(--dur-fast)}
+.sect-label .btn:hover{color:var(--text)}
+.search{margin:0 0 var(--s1);position:relative;flex:none;animation:slidein var(--dur) var(--ease)}
+.search .ic{position:absolute;left:10px;top:9px;color:var(--text3)}
+.search input{height:32px;padding-left:32px;background:var(--panel);font-size:13px}
+.pitem{position:relative;width:100%;display:flex;align-items:center;gap:10px;height:40px;padding:0 8px 0 10px;border-radius:var(--r);text-align:left;transition:background var(--dur-fast)}
 .pitem:hover{background:var(--elev)}
-.pitem.sel{background:var(--elev2)}
-.pitem.sel::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:3px;border-radius:0 3px 3px 0;background:var(--accent);animation:barin var(--dur) var(--ease)}
+.pitem.sel{background:var(--accent-weak)}
+.pitem.sel::before{content:"";position:absolute;left:-8px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--accent);animation:barin var(--dur) var(--ease)}
 @keyframes barin{from{transform:scaleY(.3);opacity:0}}
-.pitem .pt{flex:1;min-width:0}
-.pitem .pt b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pitem .pt small{display:block;color:var(--text3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pitem .meta{display:flex;align-items:center;gap:6px;flex:none}
-.pitem .cnt{min-width:20px;height:18px;padding:0 5px;border-radius:5px;background:var(--elev);color:var(--text2);font-size:11px;font-weight:600;display:grid;place-items:center}
-.pitem.sel .cnt{background:var(--accent-weak);color:var(--accent)}
+.pitem .pt{flex:1;min-width:0;font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pitem.sel .pt{font-weight:600}
+.pitem .cnt{font-size:12px;font-weight:600;color:var(--text3);min-width:18px;text-align:right}
+.pitem.sel .cnt{color:var(--accent)}
 .pitem.disabled .pt,.pitem.disabled .appic{opacity:.45}
-.pitem .more{opacity:0;width:22px;height:22px;border-radius:5px;display:grid;place-items:center;color:var(--text2);transition:opacity var(--dur-fast)}
-.pitem:hover .more,.pitem .more:focus-visible{opacity:1}
-.pitem:hover .cnt{display:none}
-.pitem .more:hover{background:var(--elev3);color:var(--text)}
-.add-row{width:100%;display:flex;align-items:center;gap:10px;padding:6px 8px;margin-top:2px;border-radius:var(--r);color:var(--text2);border:1px dashed var(--border)}
-.add-row:hover{color:var(--text);border-color:var(--accent);background:var(--accent-weak)}
-.add-row .plus{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--elev)}
-.empty-s{padding:10px;color:var(--text3);font-size:12px}
-.side-foot{border-top:1px solid var(--border);padding:var(--s2);display:flex;flex-direction:column;gap:2px;flex:none}
-.navbtn{width:100%;display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:var(--r);color:var(--text2);white-space:nowrap}
+.pitem .live-dot{width:7px;height:7px;box-shadow:none}
+.add-row{width:100%;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;margin-top:2px;border-radius:var(--r);color:var(--text2);font-size:13.5px}
+.add-row:hover{color:var(--text);background:var(--elev)}
+.add-row .plus{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;border:1px dashed var(--border-strong)}
+.add-row:hover .plus{border-color:var(--accent);color:var(--accent)}
+.empty-s{padding:8px 12px;color:var(--text3);font-size:12.5px}
+.side-foot{padding:var(--s2);flex:none}
+.navbtn{width:100%;display:flex;align-items:center;gap:10px;height:36px;padding:0 12px;border-radius:var(--r);color:var(--text2);white-space:nowrap;font-size:13.5px}
 .navbtn:hover{background:var(--elev);color:var(--text)}
-.langrow{display:flex;gap:4px;padding:4px 2px 2px}
-.langrow button{flex:1;height:26px;border-radius:6px;font-size:11.5px;font-weight:600;color:var(--text3);border:1px solid transparent}
-.langrow button:hover{color:var(--text)}
-.langrow button.sel{border-color:var(--border-strong);color:var(--text);background:var(--panel)}
-/* collapsed sidebar: icons only */
-.collapsed .side .brand{padding:0;justify-content:center}
-.collapsed .side .brand .txt,.collapsed .side .brand .sp,.collapsed .side .search,.collapsed .side .pt,.collapsed .side .meta,
-.collapsed .side .sect-label span,.collapsed .side .navbtn span,.collapsed .side .add-row span:not(.plus),.collapsed .status .txt,.collapsed .langrow{display:none}
-.collapsed .side .brand .colbtn{display:none}
-.collapsed .status{margin:0 auto var(--s3);padding:0;width:40px;height:40px;justify-content:center;border-radius:var(--r-md)}
-.collapsed .status .sw{display:none}
-.collapsed .status{cursor:pointer}
-.collapsed .sect-label{justify-content:center;padding:0;margin-top:var(--s1)}
-.collapsed .sect-label::before{content:"";width:20px;height:1px;background:var(--border)}
-.collapsed .sect-label .btn{display:none}
-.collapsed .pitem,.collapsed .add-row{justify-content:center;padding:6px 0}
-.collapsed .add-row{border:none}
-.collapsed .pitem.sel::before{left:-8px}
-.collapsed .pitem .live-dot{position:absolute;right:8px;top:5px;width:7px;height:7px}
-.collapsed .navbtn{justify-content:center;padding:0}
+/* compact sidebar: icons only */
+.collapsed .brand{padding:0;justify-content:center}
+.collapsed .brand .txt,.collapsed .brand .colbtn,.collapsed .search,.collapsed .pitem .pt,.collapsed .pitem .cnt,
+.collapsed .sect-label span,.collapsed .sect-label .btn,.collapsed .navbtn span,.collapsed .add-row span:not(.plus),.collapsed .master .txt,.collapsed .master .state,.collapsed .master .sw{display:none}
 .colbtn-c{display:none}
 .collapsed .colbtn-c{display:flex}
+.collapsed .master{margin:0 auto var(--s2);width:40px;padding:0;justify-content:center}
+.collapsed .master .st-dot{width:10px;height:10px}
+.collapsed .sect-label{justify-content:center;padding:0;margin-top:var(--s1);height:16px}
+.collapsed .sect-label::before{content:"";width:20px;height:1px;background:var(--border)}
+.collapsed .pitem,.collapsed .add-row{justify-content:center;padding:0}
+.collapsed .pitem .live-dot{position:absolute;right:9px;top:5px}
+.collapsed .navbtn{justify-content:center;padding:0}
 
-/* ---------- center ---------- */
+/* ---------- workspace ---------- */
 .center{min-width:0;min-height:0;overflow:auto;container-type:inline-size;display:flex;flex-direction:column}
-.strips{display:flex;flex-direction:column;gap:var(--s2);padding:var(--s3) var(--s5) 0}
-.strips:empty{display:none}
-.strip{display:flex;align-items:center;gap:var(--s3);min-height:40px;padding:6px 8px 6px 14px;border-radius:var(--r-md);border:1px solid var(--border);background:var(--panel);font-size:12.5px;animation:slidein var(--dur) var(--ease)}
-.strip b{font-weight:600}
-.strip.warn{background:var(--warn-weak);border-color:color-mix(in srgb, var(--warn) 30%, transparent)}
-.strip.warn>.ic{color:var(--warn)}
-.strip.acc{background:var(--accent-weak);border-color:var(--accent-line)}
-.strip.acc>.ic{color:var(--accent)}
-.strip .txt{flex:1;min-width:0}
+.topbar{display:flex;align-items:center;gap:var(--s2);min-height:40px;padding:var(--s2) var(--s5) 0;font-size:12.5px;color:var(--text2)}
+.topbar .now{display:flex;align-items:center;gap:var(--s2);margin-left:auto;white-space:nowrap;min-width:0}
+.topbar .now b{font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis}
+.topbar .now .live-dot{width:7px;height:7px;box-shadow:none}
+.linkbtn{color:var(--accent);font-weight:600;font-size:12.5px;padding:2px 6px;border-radius:6px}
+.linkbtn:hover{background:var(--accent-weak)}
+.upd{display:flex;align-items:center;gap:var(--s2);min-width:0;padding:4px 4px 4px 10px;border-radius:var(--r);background:var(--accent-weak);color:var(--text);animation:slidein var(--dur) var(--ease)}
+.upd>.ic{color:var(--accent)}
+.upd .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes slidein{from{opacity:0;transform:translateY(-4px)}}
-.phead{display:flex;align-items:flex-start;gap:var(--s4);padding:var(--s5) var(--s5) var(--s4);flex-wrap:wrap}
-.phead .appic{--sz:44px}
-.phead .ttl{flex:1;min-width:220px}
-.phead h1{margin:0;font:650 22px/1.2 var(--font-display);letter-spacing:-.015em;display:flex;align-items:center;gap:var(--s2)}
-.phead .meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:6px;color:var(--text2);font-size:12.5px}
-.phead .meta .sep{width:3px;height:3px;border-radius:50%;background:var(--text3)}
-.phead .acts{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
-.phead .acts .lbl{font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:var(--s2);margin-right:var(--s1)}
-.work{display:grid;gap:var(--s4);padding:0 var(--s5) var(--s5);grid-template-columns:minmax(0,1fr);align-items:start;width:100%;max-width:1680px}
-.card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);min-width:0}
-.card-h{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);min-height:52px;flex-wrap:wrap}
-.card-h h2{margin:0;font-size:13.5px;font-weight:650}
-.card-h .sub{font-size:12px;color:var(--text3)}
+.phead{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s5) var(--s4);flex-wrap:wrap}
+.phead .appic{--sz:40px}
+.phead .ttl{flex:1;min-width:200px}
+.phead .tl{display:flex;align-items:center;gap:10px;min-width:0}
+.phead h1{margin:0;font:650 22px/1.25 var(--font-display);letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--elev);color:var(--text2);flex:none}
+.badge.ok{background:var(--success-weak);color:var(--success)}
+.phead .meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;color:var(--text2);font-size:13px;min-height:24px}
+.phead .acts{display:flex;align-items:center;gap:var(--s2)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 6px;border-radius:var(--r-sm);font-size:12.5px;background:var(--elev);color:var(--text)}
+.chip .x{width:18px;height:18px;border-radius:4px;display:grid;place-items:center;color:var(--text3);margin-right:-2px}
+.chip .x:hover{background:var(--error-weak);color:var(--error)}
+.chip.add{color:var(--text2);background:transparent;border:1px dashed var(--border-strong);padding:0 4px}
+.chip.add:hover{border-color:var(--accent);color:var(--accent)}
+.work{display:flex;flex-direction:column;gap:var(--s4);padding:0 var(--s5) var(--s5);width:100%;max-width:1400px}
 .fade-in{animation:fadein var(--dur) var(--ease)}
 @keyframes fadein{from{opacity:0;transform:translateY(3px)}}
 
-/* ---------- mouse visualisation (supplied artwork + SVG overlays) ----------
+/* ---------- mouse picture (supplied artwork + SVG overlays) ----------
    Each view is a box with the image's exact aspect ratio; the image and its overlay
    both fill it, so the button regions stay aligned at any size or DPI. */
-.viz{container-type:inline-size}
-.stage{--mh:min(clamp(210px, 36vh, 400px), calc((100cqw - 96px) / 1.95));position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(16px, 5cqw, 64px);
-  padding:var(--s3) var(--s4) 34px;margin:0 var(--s3) var(--s2);border-radius:var(--r-md);overflow:hidden;
-  background:radial-gradient(60% 55% at 50% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg)}
-.mview{position:relative;flex:none;margin:0;isolation:isolate}
+.viz{container-type:inline-size;position:relative}
+.hint{display:flex;align-items:center;gap:var(--s2);margin-bottom:var(--s2);font-size:13.5px;color:var(--text2)}
+.hint .ic{color:var(--accent)}
+.hint .btn{margin-left:auto}
+.stage{--mh:min(clamp(190px, 32vh, 340px), calc((100cqw - 80px) / 2.2));position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(20px, 6cqw, 72px);
+  padding:var(--s5) var(--s4);border-radius:var(--r-lg);overflow:hidden;
+  background:radial-gradient(70% 70% at 50% 110%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 70%), var(--panel)}
+.stage.paused .mview{opacity:.55;filter:saturate(.6)}
+.mview{position:relative;flex:none;margin:0;isolation:isolate;transition:opacity var(--dur)}
 .mview.top{height:var(--mh);aspect-ratio:235/363}
-.mview.sideview{height:calc(var(--mh) * .5014);aspect-ratio:447/182;margin-top:calc(var(--mh) * .12)}
-.mview img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;
-  filter:drop-shadow(0 18px 22px rgb(0 0 0 / .45))}
-[data-theme="light"] .mview img{filter:drop-shadow(0 14px 18px rgb(0 0 0 / .22))}
-.mview::after{content:"";position:absolute;left:12%;right:12%;bottom:-5%;height:8%;border-radius:50%;background:color-mix(in srgb, var(--accent) 30%, transparent);filter:blur(14px);z-index:-1}
+.mview.sideview{height:calc(var(--mh) * .6);aspect-ratio:447/182;margin-top:calc(var(--mh) * .1)}
+.mview img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;filter:drop-shadow(0 16px 20px rgb(0 0 0 / .45))}
+[data-theme="light"] .mview img{filter:drop-shadow(0 12px 16px rgb(0 0 0 / .2))}
 .mview svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.mview figcaption{position:absolute;left:0;right:0;top:calc(100% + 10px);text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
 .hs{fill:transparent;stroke:transparent;stroke-width:1;cursor:pointer;outline:none;stroke-linejoin:round;
   transition:fill var(--dur-fast) var(--ease),stroke var(--dur-fast) var(--ease),filter var(--dur) var(--ease)}
-.hs.custom{fill:color-mix(in srgb, var(--accent) 12%, transparent);stroke:color-mix(in srgb, var(--accent) 55%, transparent)}
-.hs.inh{stroke:color-mix(in srgb, var(--accent) 60%, transparent);stroke-dasharray:3 2.5}
-.hs.off{stroke:color-mix(in srgb, var(--text3) 80%, transparent);stroke-dasharray:2 2}
-.hs:hover,.hs:focus-visible{fill:color-mix(in srgb, var(--accent) 30%, transparent);stroke:color-mix(in srgb, var(--accent) 75%, transparent)}
-.hs.sel{fill:color-mix(in srgb, var(--accent) 72%, #2E1065);mix-blend-mode:screen;stroke:color-mix(in srgb, var(--accent) 70%, white);stroke-width:1.4;stroke-dasharray:none;
-  filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 70%, transparent))}
+.hs.custom{stroke:color-mix(in srgb, var(--accent) 60%, transparent)}
+.hs.inh{stroke:color-mix(in srgb, var(--accent) 45%, transparent);stroke-dasharray:3 2.5}
+.hs:hover,.hs:focus-visible{fill:color-mix(in srgb, var(--accent) 34%, transparent);stroke:var(--accent);stroke-width:1.3;stroke-dasharray:none}
+.hs.sel{fill:color-mix(in srgb, var(--accent) 72%, #2E1065);mix-blend-mode:screen;stroke:color-mix(in srgb, var(--accent) 65%, white);stroke-width:1.4;stroke-dasharray:none;
+  filter:drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 80%, transparent))}
 .hs.live{animation:livepulse 520ms var(--ease)}
-@keyframes livepulse{0%{fill:color-mix(in srgb, var(--accent) 85%, white);stroke:#fff;filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 16px var(--accent))}}
+@keyframes livepulse{0%{fill:color-mix(in srgb, var(--accent) 85%, white);stroke:#fff;filter:drop-shadow(0 0 8px var(--accent))}}
 .hs.hit{fill:transparent!important;stroke:none!important;filter:none!important;animation:none!important}
-.legend{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;font-size:11.5px;color:var(--text3)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border-strong);background:transparent}
-.legend i.c{background:var(--accent-weak);border-color:var(--accent)}
-.legend i.h{background:transparent;border:1px dashed var(--accent)}
-.legend i.s{background:var(--accent);border-color:var(--accent);box-shadow:0 0 6px var(--accent)}
-.learned{display:flex;flex-wrap:wrap;gap:6px;padding:var(--s1) var(--s3) var(--s3)}
-.learned .lt{width:100%;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:2px 2px 0}
-.lchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:var(--r);background:var(--elev);border:1px solid var(--border);font-size:12px;transition:background var(--dur-fast),border-color var(--dur-fast)}
-.lchip:hover{border-color:var(--border-strong)}
-.lchip.custom{border-color:var(--accent-line)}
-.lchip.inh{border-style:dashed;border-color:var(--accent-line)}
-.lchip.sel{background:var(--accent-weak);border-color:var(--accent)}
-.lchip.live{animation:chippulse 420ms var(--ease)}
-@keyframes chippulse{0%{background:var(--accent-mid);border-color:var(--accent)}}
-.lchip .key{height:18px;min-width:18px;font-size:10.5px;padding:0 4px}
+.tip{position:fixed;z-index:80;pointer-events:none;padding:6px 10px;border-radius:var(--r);background:var(--elev2);border:1px solid var(--border-strong);box-shadow:var(--shadow);font-size:12.5px;line-height:1.4;max-width:280px;opacity:0;transform:translateY(2px);transition:opacity var(--dur-fast),transform var(--dur-fast)}
+.tip.show{opacity:1;transform:none}
+.tip b{display:block;font-weight:600;color:var(--text)}
+.tip span{color:var(--text2)}
 
-/* ---------- assignment table ---------- */
-.tbl{padding:0 var(--s2) var(--s2)}
-.thead,.trow{display:grid;grid-template-columns:28px minmax(110px,1fr) minmax(120px,1.45fr) 104px 36px 14px;align-items:center;gap:var(--s3);padding:0 var(--s2)}
-.thead{height:30px;font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);border-bottom:1px solid var(--border);margin-bottom:var(--s1)}
-.trow{position:relative;width:100%;min-height:42px;border-radius:var(--r);text-align:left;transition:background var(--dur-fast)}
+/* ---------- button list ---------- */
+.list{background:var(--panel);border-radius:var(--r-lg);padding:var(--s2)}
+.list-h{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s2) var(--s2) var(--s2);min-height:40px}
+.list-h h2{margin:0;font-size:14px;font-weight:650}
+.trow{position:relative;display:grid;grid-template-columns:32px minmax(140px,260px) minmax(0,1fr) auto 28px;align-items:center;gap:var(--s3);width:100%;min-height:44px;padding:0 var(--s2);border-radius:var(--r);text-align:left;cursor:pointer;transition:background var(--dur-fast)}
+.trow+.trow{box-shadow:0 -1px 0 color-mix(in srgb, var(--border) 60%, transparent)}
 .trow:hover{background:var(--elev)}
-.trow.sel{background:var(--accent-weak)}
-.trow.sel::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--accent)}
+.trow.sel{background:var(--accent-weak);box-shadow:none}
+.trow.sel+.trow{box-shadow:none}
 .trow.live{animation:rowpulse 420ms var(--ease)}
 @keyframes rowpulse{0%{background:var(--accent-mid)}}
-.trow .bi{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;background:var(--elev);color:var(--text2)}
+.trow .bi{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;color:var(--text3)}
 .trow.custom .bi{background:var(--accent-weak);color:var(--accent)}
-.trow .bn{min-width:0}
-.trow .bn b{display:block;font-weight:600;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow:not(.custom) .bn b{font-weight:500;color:var(--text2)}
-.trow .bn small{display:block;font-size:11.5px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.trow .act{min-width:0;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;font-size:12.5px}
+.trow .bn{min-width:0;display:flex;align-items:center;gap:var(--s2)}
+.trow .bn b{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trow.custom .bn b{font-weight:600}
+.ltag{font-size:11px;font-weight:600;color:var(--text3);border:1px solid var(--border-strong);border-radius:4px;padding:0 5px;line-height:17px;flex:none}
+.trow .act{min-width:0;display:flex;align-items:center;gap:var(--s2);overflow:hidden;white-space:nowrap;font-size:13.5px}
 .trow .act .txt{overflow:hidden;text-overflow:ellipsis}
 .trow .act .kbd{flex-wrap:nowrap}
 .trow .act .none{color:var(--text3)}
-.trow .act .inh{color:var(--text3);font-style:italic}
-.trow.off .act{opacity:.45;text-decoration:line-through}
-.trow .chev{color:var(--text3)}
-.trow:hover .chev{color:var(--text)}
-.kindtag{font-size:10.5px;font-weight:650;letter-spacing:.03em;text-transform:uppercase;color:var(--text3);padding:2px 6px;border:1px solid var(--border);border-radius:4px;flex:none}
+.trow .act .from{color:var(--text3);font-size:12px}
+.trow.off .act{opacity:.5;text-decoration:line-through}
+.trow .st{display:flex;align-items:center;gap:6px}
+.trow .rmore{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;color:var(--text3);opacity:0;transition:opacity var(--dur-fast)}
+.trow:hover .rmore,.trow .rmore:focus-visible,.trow.sel .rmore{opacity:1}
+.trow .rmore:hover{background:var(--elev3);color:var(--text)}
 .warnmark{color:var(--warn);display:inline-flex}
-.tbl .empty{padding:var(--s5);text-align:center;color:var(--text3);font-size:12.5px}
-.tbl-foot{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3) var(--s3);border-top:1px solid var(--border);margin-top:var(--s1);color:var(--text3);font-size:12px}
-@container (max-width:640px){
-  .thead,.trow{grid-template-columns:28px minmax(90px,1fr) minmax(100px,1.3fr) 36px 14px}
-  .thead .c-st,.trow .st{display:none}
-}
+.list .empty{padding:var(--s5);text-align:center;color:var(--text3);font-size:13px}
+@container (max-width:600px){ .trow{grid-template-columns:32px minmax(90px,1fr) minmax(90px,1.2fr) auto 28px;gap:var(--s2)} }
 
-/* ---------- right inspector ---------- */
-.insp{background:var(--side);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
-.insp-head{padding:var(--s4) var(--s4) var(--s3);border-bottom:1px solid var(--border);flex:none}
-.eyebrow{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);display:flex;align-items:center;gap:6px}
-.ih{display:flex;align-items:center;gap:var(--s3);margin-top:var(--s2)}
-.ih .bigic{width:40px;height:40px;border-radius:var(--r-md);display:grid;place-items:center;background:var(--elev);color:var(--text2);flex:none}
-.ih .bigic.custom{background:var(--accent-weak);color:var(--accent)}
-.ih h2{margin:0;font:650 17px/1.25 var(--font-display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ih small{display:block;color:var(--text3);font-size:12px;margin-top:2px}
-.ih .tx{flex:1;min-width:0}
-.cur{margin-top:var(--s3);display:flex;align-items:center;gap:var(--s2);font-size:12.5px;color:var(--text2);min-height:24px;flex-wrap:wrap}
-.cur .lab{color:var(--text3)}
-.insp-body{flex:1;min-height:0;overflow:auto;padding:var(--s4);display:flex;flex-direction:column;gap:var(--s4)}
-.insp-foot{flex:none;display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);border-top:1px solid var(--border);background:var(--side)}
-.insp-foot .dirty{font-size:11.5px;color:var(--warn);display:none;align-items:center;gap:5px}
-.insp-foot .dirty.show{display:flex}
-.fld{display:flex;flex-direction:column;gap:6px}
-.fl,.fld>label{font-size:12px;font-weight:600;color:var(--text2);display:flex;align-items:center;gap:var(--s2)}
+/* ---------- right editor ---------- */
+.insp{position:relative;background:var(--side);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.grip{position:absolute;left:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:5}
+.grip:hover,.resizing .grip{background:linear-gradient(90deg, transparent 3px, var(--accent) 3px, var(--accent) 4px, transparent 4px)}
+.insp-head{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s5) var(--s4) var(--s4);flex:none}
+.bigic{width:44px;height:44px;border-radius:var(--r-md);display:grid;place-items:center;background:var(--elev);color:var(--text2);flex:none}
+.bigic.custom{background:var(--accent-weak);color:var(--accent)}
+.insp-head .tx{flex:1;min-width:0}
+.insp-head .nmrow{display:flex;align-items:center;gap:4px;min-width:0}
+.insp-head h2{margin:0;font:650 18px/1.3 var(--font-display);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.insp-head .cur{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:13px;color:var(--text2);flex-wrap:wrap;min-height:22px}
+.insp-head .cur .from{color:var(--text3);font-size:12px}
+.insp-body{flex:1;min-height:0;overflow:auto;padding:0 var(--s4) var(--s4);display:flex;flex-direction:column;gap:var(--s4)}
+.insp-foot{flex:none;display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);border-top:1px solid var(--border)}
+.insp-foot .btn.primary{min-width:140px;height:36px}
+.fld{display:flex;flex-direction:column;gap:var(--s2)}
+.fl,.fld>label{font-size:13px;font-weight:600;color:var(--text);display:flex;align-items:center;gap:var(--s2)}
+.fl small{font-weight:400;color:var(--text3)}
 .row2{display:flex;gap:var(--s2);align-items:center}
-.kinds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.kind{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:64px;padding:6px 4px;border-radius:var(--r);background:var(--panel);border:1px solid var(--border);color:var(--text2);font-size:11.5px;font-weight:600;text-align:center;line-height:1.15;transition:background var(--dur-fast),border-color var(--dur-fast),color var(--dur-fast)}
-.kind:hover{border-color:var(--border-strong);color:var(--text)}
-.kind.sel{background:var(--accent-weak);border-color:var(--accent);color:var(--text)}
-.kind.sel .ic{color:var(--accent)}
-.kdesc{font-size:12px;color:var(--text3);margin-top:-8px}
-details.qk{border:1px solid var(--border);border-radius:var(--r);background:var(--panel)}
-details.qk summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s2);height:34px;padding:0 10px;font-size:12.5px;font-weight:600;color:var(--text2)}
-details.qk summary::-webkit-details-marker{display:none}
-details.qk summary .ic{transition:transform var(--dur)}
-details.qk[open] summary .ic.chev{transform:rotate(90deg)}
-.qlist{max-height:220px;overflow:auto;padding:0 4px 4px}
-.qlist button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:var(--s2);height:32px;padding:0 8px;border-radius:6px;font-size:12.5px;color:var(--text2)}
-.qlist button:hover{background:var(--elev);color:var(--text)}
-.qlist .key{height:20px;min-width:20px;font-size:10.5px}
+.picker{width:100%;height:44px;display:flex;align-items:center;gap:10px;padding:0 12px;border-radius:var(--r);background:var(--panel);border:1px solid var(--border-strong);text-align:left;font-size:14px;font-weight:500;transition:border-color var(--dur-fast),box-shadow var(--dur-fast)}
+.picker:hover{border-color:var(--accent)}
+.picker.empty{color:var(--text2);border-style:dashed}
+.picker .ic:first-child{color:var(--accent)}
+.picker .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.picker .chev{color:var(--text3)}
+.sends{display:flex;align-items:center;gap:var(--s2);font-size:12.5px;color:var(--text3);margin-top:calc(var(--s2) * -1)}
+.sends .key{height:20px;min-width:20px;font-size:11px}
+details.adv{border-top:1px solid var(--border);padding-top:var(--s2)}
+details.adv summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s2);height:36px;font-size:13px;font-weight:600;color:var(--text2);border-radius:var(--r)}
+details.adv summary:hover{color:var(--text)}
+details.adv summary::-webkit-details-marker{display:none}
+details.adv summary .ic{transition:transform var(--dur)}
+details.adv[open] summary .ic{transform:rotate(90deg)}
+.adv-b{display:flex;flex-direction:column;gap:var(--s4);padding:var(--s2) 0 var(--s1)}
+.optrow{display:flex;align-items:center;gap:var(--s3)}
+.optrow .tx{flex:1;min-width:0}
+.optrow b{display:block;font-size:13px;font-weight:600}
+.optrow small{display:block;font-size:12px;color:var(--text3);line-height:1.45;margin-top:1px}
 .steps{display:flex;flex-direction:column;gap:6px}
 .step{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:8px;display:flex;flex-direction:column;gap:6px}
 .step .top{display:flex;align-items:center;gap:6px}
@@ -361,60 +335,80 @@ details.qk[open] summary .ic.chev{transform:rotate(90deg)}
 .step select{height:28px;padding:2px 8px;font-size:12.5px}
 .step input,.step .val select{height:30px;font-size:12.5px}
 .addsteps{display:flex;flex-wrap:wrap;gap:6px}
-.input-box{border:1px solid var(--border);border-radius:var(--r-md);background:var(--panel);padding:var(--s3);display:flex;flex-direction:column;gap:var(--s3)}
-.input-box .big{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
-.detected{display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border-radius:var(--r-md);background:var(--success-weak);color:var(--success);font-size:12.5px;font-weight:600;animation:pop var(--dur-slow) var(--ease)}
-@keyframes pop{from{transform:scale(.96);opacity:0}}
 .insp-empty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--s6) var(--s5);gap:var(--s3);color:var(--text2)}
-.insp-empty .art{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:var(--panel);border:1px solid var(--border);color:var(--text3);margin-bottom:var(--s2)}
-.insp-empty h3{margin:0;font:650 15px/1.3 var(--font-display);color:var(--text)}
-.insp-empty p{margin:0;font-size:12.5px;line-height:1.55;max-width:250px}
+.insp-empty .art{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:var(--panel);color:var(--text3);margin-bottom:var(--s1)}
+.insp-empty h3{margin:0;font:650 16px/1.3 var(--font-display);color:var(--text)}
+.insp-empty p{margin:0;font-size:13px;line-height:1.55;max-width:240px}
 .insp-close{display:none}
-/* detection */
-.listen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:var(--s5);gap:var(--s3)}
-.rings{position:relative;width:132px;height:132px;display:grid;place-items:center;margin-bottom:var(--s3)}
-.rings .core{position:relative;z-index:1;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--accent-weak);border:1px solid var(--accent-line);color:var(--accent)}
-.rings i{position:absolute;inset:34px;border-radius:50%;border:1.5px solid var(--accent);opacity:0;animation:ring 1.8s var(--ease) infinite}
+
+/* ---------- detect dialog ---------- */
+.detect{display:flex;flex-direction:column;align-items:center;text-align:center;gap:var(--s3);padding:var(--s3) 0 var(--s2)}
+.detect h3{margin:0;font:650 17px/1.35 var(--font-display);color:var(--text)}
+.detect p{margin:0;max-width:340px;font-size:13px;color:var(--text2);line-height:1.55}
+.rings{position:relative;width:120px;height:120px;display:grid;place-items:center;margin:var(--s2) 0}
+.rings .core{position:relative;z-index:1;width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--accent-weak);color:var(--accent)}
+.rings i{position:absolute;inset:30px;border-radius:50%;border:1.5px solid var(--accent);opacity:0;animation:ring 1.8s var(--ease) infinite}
 .rings i:nth-child(2){animation-delay:.6s}.rings i:nth-child(3){animation-delay:1.2s}
 @keyframes ring{0%{transform:scale(.9);opacity:.7}100%{transform:scale(2);opacity:0}}
-.listen.none .rings i{display:none}
-.listen.none .core{background:var(--elev);border-color:var(--border);color:var(--text3)}
-.listen h3{margin:0;font:650 16px/1.3 var(--font-display)}
-.listen p{margin:0;font-size:12.5px;color:var(--text2);line-height:1.55;max-width:260px}
-.listen .manual{width:100%;max-width:280px;margin-top:var(--s4);display:flex;flex-direction:column;gap:6px;text-align:left}
-.listen .manual label{font-size:12px;color:var(--text3)}
+.rings.idle i{display:none}
+.rings.idle .core{background:var(--elev);color:var(--text3)}
+.rings.ok .core{background:var(--success-weak);color:var(--success);animation:pop var(--dur-slow) var(--ease)}
+@keyframes pop{from{transform:scale(.85);opacity:0}}
+.detect .fld{width:100%;max-width:320px;text-align:left}
+.detect .big{display:flex;justify-content:center;margin:2px 0}
+.detect .big .key{height:28px;min-width:28px;font-size:13px;padding:0 8px}
+details.help{width:100%;text-align:left;border-top:1px solid var(--border);margin-top:var(--s2);padding-top:var(--s2)}
+details.help summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:var(--s2);height:32px;font-size:13px;font-weight:600;color:var(--text2)}
+details.help summary::-webkit-details-marker{display:none}
+details.help[open] summary .ic.chev{transform:rotate(90deg)}
+details.help .hb{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s1) 0 var(--s2);font-size:13px;color:var(--text2);line-height:1.55}
+details.help .hb p{max-width:none;text-align:left}
+
+/* ---------- welcome ---------- */
+.welcome{display:flex;flex-direction:column;gap:var(--s3)}
+.welcome .wl{display:flex;align-items:center;gap:var(--s3);padding:10px 12px;border-radius:var(--r-md);background:var(--elev)}
+.welcome .wl .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--accent-weak);color:var(--accent);font-weight:700;font-size:13px;flex:none}
+.welcome .wl b{display:block;color:var(--text);font-weight:600;font-size:13.5px}
+.welcome .wl small{display:block;color:var(--text2);font-size:12.5px}
+.welcome .logo{display:flex;align-items:center;gap:var(--s3);margin-bottom:var(--s1)}
+.welcome .logo img{width:44px;height:44px;border-radius:11px}
 
 .scrim{position:fixed;inset:0;background:var(--scrim);z-index:25;display:none;opacity:0;transition:opacity var(--dur)}
 .scrim.show{opacity:1}
 
-/* narrow windows: inspector becomes a drawer */
+/* narrow windows: the editor becomes a drawer */
 @media (max-width:920px){
   .shell{grid-template-columns:var(--side-w) minmax(0,1fr)}
   .insp{position:fixed;top:0;right:0;bottom:0;width:min(380px,92vw);z-index:30;transform:translateX(102%);transition:transform var(--dur-slow) var(--ease);box-shadow:var(--shadow)}
   .insp.open{transform:none}
+  .grip{display:none}
   .scrim{display:block;pointer-events:none}
   .scrim.show{pointer-events:auto}
   .insp-close{display:grid}
-  .phead,.work{padding-left:var(--s4);padding-right:var(--s4)}
-  .strips{padding-left:var(--s4);padding-right:var(--s4)}
+  .phead,.work,.topbar{padding-left:var(--s4);padding-right:var(--s4)}
 }
 
 /* ---------- popover menu ---------- */
-.menu{position:fixed;z-index:60;min-width:200px;max-width:360px;background:var(--panel);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--shadow);padding:4px;display:none;transform-origin:top left}
+.menu{position:fixed;z-index:60;min-width:200px;max-width:380px;background:var(--panel);border:1px solid var(--border-strong);border-radius:var(--r-md);box-shadow:var(--shadow);padding:4px;display:none;transform-origin:top left}
 .menu.show{display:block;animation:menuin var(--dur-fast) var(--ease)}
 @keyframes menuin{from{opacity:0;transform:scale(.97) translateY(-2px)}}
-.menu .mi{width:100%;display:flex;align-items:center;gap:10px;min-height:32px;padding:4px 8px;border-radius:6px;text-align:left;font-size:13px;color:var(--text)}
-.menu .mi:hover:not(:disabled),.menu .mi:focus-visible{background:var(--elev2);outline:none}
+.menu .mi{width:100%;display:flex;align-items:center;gap:10px;min-height:34px;padding:4px 8px;border-radius:6px;text-align:left;font-size:13.5px;color:var(--text)}
+.menu .mi:hover:not(:disabled),.menu .mi:focus-visible,.menu .mi.kb{background:var(--elev2);outline:none}
 .menu .mi .ic{color:var(--text2)}
+.menu .mi.cur{background:var(--accent-weak)}
+.menu .mi.cur .ic{color:var(--accent)}
 .menu .mi.danger,.menu .mi.danger .ic{color:var(--error)}
-.menu .mi .sc{margin-left:auto;font-size:11px;color:var(--text3)}
+.menu .mi .sc{margin-left:auto;font-size:12px;color:var(--text3);white-space:nowrap}
 .menu .msep{height:1px;background:var(--border);margin:4px}
-.menu .mh{font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:6px 8px 4px}
+.menu .mh{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3);padding:8px 8px 4px}
 .menu .mlist{max-height:340px;overflow:auto}
 .menu .mi .tx{min-width:0;flex:1}
-.menu .mi .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.menu .mi .tx small{display:block;color:var(--text3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.menu .mempty{padding:10px 8px;color:var(--text3);font-size:12.5px}
+.menu .mi .tx b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .mi .tx small{display:block;color:var(--text3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.menu .mempty{padding:10px 8px;color:var(--text3);font-size:13px}
+.menu .msearch{position:relative;padding:4px 4px 6px}
+.menu .msearch .ic{position:absolute;left:14px;top:13px;color:var(--text3)}
+.menu .msearch input{height:34px;padding-left:32px}
 
 /* ---------- dialogs ---------- */
 .dlg-ov{position:fixed;inset:0;z-index:50;background:var(--scrim);display:none;align-items:center;justify-content:center;padding:var(--s5)}
@@ -424,8 +418,8 @@ details.qk[open] summary .ic.chev{transform:rotate(90deg)}
 .dlg.wide{width:min(640px,100%)}
 @keyframes dlgin{from{opacity:0;transform:translateY(6px) scale(.985)}}
 .dlg-h{display:flex;align-items:center;gap:var(--s3);padding:var(--s4) var(--s4) var(--s2) var(--s5)}
-.dlg-h h3{margin:0;flex:1;font:650 15px/1.3 var(--font-display)}
-.dlg-b{padding:var(--s2) var(--s5) var(--s4);overflow:auto;display:flex;flex-direction:column;gap:var(--s3);font-size:13px;color:var(--text2)}
+.dlg-h h3{margin:0;flex:1;font:650 16px/1.3 var(--font-display)}
+.dlg-b{padding:var(--s2) var(--s5) var(--s4);overflow:auto;display:flex;flex-direction:column;gap:var(--s3);font-size:13.5px;color:var(--text2)}
 .dlg-b p{margin:0;line-height:1.55}
 .dlg-f{display:flex;align-items:center;gap:var(--s2);padding:var(--s3) var(--s4);border-top:1px solid var(--border)}
 .applist{display:flex;flex-direction:column;gap:2px;max-height:260px;overflow:auto;border:1px solid var(--border);border-radius:var(--r);padding:4px;background:var(--bg)}
@@ -434,15 +428,15 @@ details.qk[open] summary .ic.chev{transform:rotate(90deg)}
 .appitem.sel{background:var(--accent-weak)}
 .appitem .ck{margin-left:auto;width:18px;height:18px;border-radius:5px;border:1px solid var(--border-strong);display:grid;place-items:center;color:transparent}
 .appitem.sel .ck{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-.appitem .tx{min-width:0;flex:1}.appitem .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appitem .tx small{display:block;color:var(--text3);font-size:11.5px}
+.appitem .tx{min-width:0;flex:1}.appitem .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.appitem .tx small{display:block;color:var(--text3);font-size:12px}
 /* settings */
 .set-sec{display:flex;flex-direction:column}
-.set-sec h4{margin:var(--s3) 0 var(--s1);font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
+.set-sec h4{margin:var(--s3) 0 var(--s1);font-size:11.5px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text3)}
 .set-row{display:flex;align-items:center;gap:var(--s4);padding:10px 0;border-bottom:1px solid var(--border)}
 .set-row:last-child{border-bottom:none}
 .set-row .tx{flex:1;min-width:0}
-.set-row b{display:block;color:var(--text);font-weight:600;font-size:13px}
-.set-row small{display:block;color:var(--text3);font-size:12px;line-height:1.5;margin-top:2px}
+.set-row b{display:block;color:var(--text);font-weight:600;font-size:13.5px}
+.set-row small{display:block;color:var(--text2);font-size:12.5px;line-height:1.5;margin-top:2px}
 .set-row small b{display:inline;font-size:inherit}
 .swatches{display:flex;gap:var(--s2)}
 .swatch{width:24px;height:24px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgb(0 0 0 / .2);position:relative;transition:transform var(--dur-fast)}
@@ -451,7 +445,7 @@ details.qk[open] summary .ic.chev{transform:rotate(90deg)}
 
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:var(--s5);transform:translate(-50%,12px);z-index:70;display:flex;align-items:center;gap:var(--s2);padding:9px 14px 9px 12px;border-radius:var(--r-md);
-  background:var(--elev2);border:1px solid var(--border-strong);box-shadow:var(--shadow);color:var(--text);font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity var(--dur),transform var(--dur) var(--ease)}
+  background:var(--elev2);border:1px solid var(--border-strong);box-shadow:var(--shadow);color:var(--text);font-size:13.5px;font-weight:500;opacity:0;pointer-events:none;transition:opacity var(--dur),transform var(--dur) var(--ease)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .toast .ic{color:var(--success)}
 .toast.err .ic{color:var(--error)}
@@ -474,17 +468,18 @@ details.qk[open] summary .ic.chev{transform:rotate(90deg)}
 <div class="shell" id="shell">
   <aside class="side" id="side"></aside>
   <main class="center" id="center">
-    <div class="strips" id="strips"></div>
+    <div class="topbar" id="topbar"></div>
     <header class="phead" id="phead"></header>
     <div class="work" id="work">
-      <section class="card viz" id="viz"></section>
-      <section class="card" id="tableCard"></section>
+      <section class="viz" id="viz"></section>
+      <section class="list" id="tableCard"></section>
     </div>
   </main>
   <aside class="insp" id="insp"></aside>
 </div>
 <div class="scrim" id="scrim"></div>
 <div class="menu" id="menu" role="menu"></div>
+<div class="tip" id="tip" role="tooltip"></div>
 <div class="dlg-ov" id="dlgOv"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -522,7 +517,7 @@ const PT = {
   "Learned buttons":"Botões aprendidos", "Remapping is on":"Remapeamento ligado", "Remapping is paused":"Remapeamento pausado",
   "Lights up when you press a button.":"Acende quando você aperta um botão.",
   // table
-  "Buttons":"Botões", "All":"Todos", "Custom":"Personalizado", "Default":"Padrão", "Learned":"Aprendidos", "Button":"Botão", "Action":"Ação", "Status":"Status",
+  "Buttons":"Botões", "All":"Todos", "Custom":"Personalizado", "Default":"Padrão", "Learned":"Aprendido", "Button":"Botão", "Action":"Ação", "Status":"Status",
   "No buttons match this filter.":"Nenhum botão neste filtro.", "Enable/disable":"Ativar/desativar",
   "Buttons on “From Default” use the Default profile's setting in this app.":"Botões “Do Padrão” usam a configuração do perfil Padrão neste app.",
   "Side buttons that send a key combo can be added with Detect button.":"Botões laterais que enviam uma combinação de teclas podem ser adicionados com Detectar botão.",
@@ -617,6 +612,46 @@ const PT = {
   "Keyboard shortcuts":"Atalhos de teclado", "<b>Ctrl+F</b> search apps · <b>Ctrl+S</b> save the button · <b>Esc</b> close or cancel":"<b>Ctrl+F</b> buscar apps · <b>Ctrl+S</b> salvar o botão · <b>Esc</b> fechar ou cancelar",
   "Quit MouseForge? Your buttons go back to normal until you open it again.":"Fechar o MouseForge? Seus botões voltam ao normal até você abrir de novo.",
   "Quit":"Fechar", "MouseForge has closed. You can close this window.":"O MouseForge foi fechado. Pode fechar esta janela.",
+  // refinement (Dec 2026)
+  "from Default":"do Padrão", "Used for every app that doesn't have its own profile.":"Usado em todo app que não tem perfil próprio.",
+  "Remapping":"Remapeamento", "On":"Ligado", "Paused":"Pausado", "Applications":"Aplicativos", "Add application":"Adicionar aplicativo",
+  "<b>MouseForge {0}</b> is available.":"<b>MouseForge {0}</b> está disponível.", "The app you used last. Its profile is the one in use.":"O último app que você usou. O perfil dele é o que está em uso.",
+  "Now using":"Usando agora", "Add as app":"Adicionar como app", "Active":"Ativo",
+  "Click a mouse button to customize what it does.":"Clique num botão do mouse para escolher o que ele faz.", "Got it":"Entendi",
+  "All buttons":"Todos os botões", "Change what it does":"Mudar o que ele faz", "Turn off for now":"Desligar por enquanto", "Turn back on":"Ligar de novo",
+  "Turned on":"Ligado", "Turned off":"Desligado", "You changed this button but didn't apply the changes.":"Você mudou este botão mas não aplicou as alterações.",
+  "Rename this button":"Renomear este botão",
+  "Changing Left click can make your mouse hard to use. Tip: change it in an app profile instead of Default.":"Mudar o clique esquerdo pode deixar o mouse difícil de usar. Dica: mude num perfil de app em vez do Padrão.",
+  "What should this button do?":"O que este botão deve fazer?", "Choose an action…":"Escolha uma ação…",
+  "Go back to what this button normally does":"Voltar ao que este botão faz normalmente", "Apply changes":"Aplicar alterações",
+  "Sends":"Envia", "Shortcut":"Atalho", "Choose an open app":"Escolher um app aberto", "Steps":"Passos", "run top to bottom":"executados de cima para baixo",
+  "Hold while the button is held":"Segurar enquanto o botão estiver apertado",
+  "Keeps the keys or click pressed for as long as you hold the button, instead of a single tap.":"Mantém as teclas ou o clique apertados enquanto você segura o botão, em vez de um toque só.",
+  "Turn off to keep this setting but not use it for now.":"Desligue para guardar esta configuração sem usar por enquanto.",
+  "Try it":"Experimentar", "Test":"Testar", "Key combination this button sends":"Combinação de teclas que este botão envia", "Detect again":"Detectar de novo",
+  "Advanced settings":"Configurações avançadas", "Search actions":"Buscar ações", "No actions match.":"Nenhuma ação encontrada.",
+  "That's the {0} — opening it":"Esse é o {0} — abrindo", "Side button {0}":"Botão lateral {0}", "Choose what the button should do.":"Escolha o que o botão deve fazer.",
+  "Can't detect your button?":"Não consegue detectar o botão?",
+  "Some mice (Razer, Logitech and others) make side buttons send a key combination instead of a mouse button. MouseForge can use that combination.":"Alguns mouses (Razer, Logitech e outros) fazem os botões laterais enviarem uma combinação de teclas em vez de um botão do mouse. O MouseForge consegue usar essa combinação.",
+  "Press the mouse button you want to customize.":"Aperte o botão do mouse que você quer personalizar.",
+  "Listening… Left click is never captured, so you can still use the mouse.":"Ouvindo… O clique esquerdo nunca é capturado, então você ainda pode usar o mouse.",
+  "Nothing was pressed":"Nada foi apertado", "Button detected!":"Botão detectado!", "That's your <b>{0}</b>.":"É o seu <b>{0}</b>.",
+  "This button is already set up":"Este botão já está configurado", "It's called <b>{0}</b>.":"Ele se chama <b>{0}</b>.", "Key combination detected":"Combinação de teclas detectada",
+  "This button sends a keyboard shortcut instead of a mouse click. That's normal when your mouse software (like Razer Synapse) sets it up — MouseForge will react to this combination.":"Este botão envia um atalho de teclado em vez de um clique do mouse. Isso é normal quando o software do mouse (como o Razer Synapse) configura ele — o MouseForge vai reagir a essa combinação.",
+  "Give this button a name":"Dê um nome a este botão", "Choose what it does":"Escolher o que ele faz", "Open it":"Abrir", "Continue":"Continuar",
+  "Welcome to MouseForge":"Bem-vindo ao MouseForge", "Get started":"Começar",
+  "Make any mouse button do what you want — copy, paste, volume, shortcuts and more. It takes three steps:":"Faça qualquer botão do mouse fazer o que você quiser — copiar, colar, volume, atalhos e mais. São três passos:",
+  "Choose an app":"Escolha um app", "Or use Default, which works in every app.":"Ou use o Padrão, que vale em todos os apps.",
+  "Click a mouse button":"Clique num botão do mouse", "On the picture, in the list, or press it with Detect button.":"Na imagem, na lista, ou aperte ele com Detectar botão.",
+  "Pick an action and click Apply changes.":"Escolha uma ação e clique em Aplicar alterações.",
+  "Add program…":"Adicionar programa…", "Introduction":"Introdução", "A quick look at how MouseForge works.":"Uma olhada rápida em como o MouseForge funciona.",
+  "<b>Ctrl+F</b> search apps · <b>Ctrl+S</b> apply changes · <b>Esc</b> close or cancel":"<b>Ctrl+F</b> buscar apps · <b>Ctrl+S</b> aplicar alterações · <b>Esc</b> fechar ou cancelar",
+  "Front side button":"Botão lateral da frente", "Rear side button":"Botão lateral de trás", "Wheel tilt left":"Roda inclinada à esquerda", "Wheel tilt right":"Roda inclinada à direita",
+  "Popular":"Populares", "Like a browser's Back button":"Como o Voltar do navegador", "Like a browser's Forward button":"Como o Avançar do navegador",
+  "Switch applications":"Trocar de aplicativo", "Close window":"Fechar janela", "Volume up":"Aumentar volume", "Volume down":"Diminuir volume",
+  "More shortcuts":"Mais atalhos", "Previous tab":"Aba anterior", "Refresh":"Atualizar página", "Previous track":"Música anterior",
+  "Keyboard":"Teclado", "Custom keyboard shortcut":"Atalho de teclado personalizado", "Advanced":"Avançado", "Launch application":"Abrir aplicativo",
+  "App, file, folder or website":"App, arquivo, pasta ou site", "Disable button":"Desativar botão",
   "MouseForge isn't running.<br>Start MouseForge.exe again.":"O MouseForge não está rodando.<br>Abra o MouseForge.exe de novo.",
 };
 function t(s, ...args){
@@ -668,40 +703,82 @@ const ICONS = {
   external:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',
   circle:'<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>',
   help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+  clipboard:'<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>',
+  undo:'<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+  redo:'<path d="m15 14 5-5-5-5"/><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"/>',
+  camera:'<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/>',
+  volup:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6M19.4 18.4a9 9 0 0 0 0-12.8"/>',
+  voldn:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="M16 9a5 5 0 0 1 0 6"/>',
+  mute:'<path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z"/><path d="m22 9-6 6M16 9l6 6"/>',
   layers:'<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65M22 12.65l-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/>',
 };
 function ic(name, cls=""){ return `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]||""}</svg>`; }
+
 
 /* =====================================================================
    Data
    ===================================================================== */
 const STD = [
-  {t:"Left",       name:"Left click",    sub:"Primary button"},
-  {t:"Right",      name:"Right click",   sub:"Secondary button"},
-  {t:"Middle",     name:"Middle click",  sub:"Wheel press"},
-  {t:"Back",       name:"Back",          sub:"Side button 4"},
-  {t:"Forward",    name:"Forward",       sub:"Side button 5"},
-  {t:"WheelUp",    name:"Wheel up",      sub:"Scroll up"},
-  {t:"WheelDown",  name:"Wheel down",    sub:"Scroll down"},
-  {t:"WheelLeft",  name:"Tilt left",     sub:"Wheel tilt"},
-  {t:"WheelRight", name:"Tilt right",    sub:"Wheel tilt"},
+  {t:"Left",       name:"Left click"},
+  {t:"Right",      name:"Right click"},
+  {t:"Middle",     name:"Middle click"},
+  {t:"Forward",    name:"Front side button"},
+  {t:"Back",       name:"Rear side button"},
+  {t:"WheelUp",    name:"Scroll up"},
+  {t:"WheelDown",  name:"Scroll down"},
+  {t:"WheelLeft",  name:"Wheel tilt left"},
+  {t:"WheelRight", name:"Wheel tilt right"},
 ];
-const KINDS = [
-  {k:"keys",   ic:"keyboard", name:"Key combo",    desc:"Ctrl+Z, F5, Alt+Tab…"},
-  {k:"text",   ic:"type",     name:"Type text",    desc:"Types a phrase"},
-  {k:"macro",  ic:"zap",      name:"Macro",        desc:"Several steps in a row"},
-  {k:"mouse",  ic:"pointer",  name:"Mouse click",  desc:"Acts as another button"},
-  {k:"run",    ic:"launch",   name:"Open program", desc:"App, file, folder or URL"},
-  {k:"disable",ic:"ban",      name:"Disable",      desc:"Button does nothing"},
+// Everything a button can do, in plain words. Presets are stored as ordinary
+// key-combo / mouse mappings, so the config file format doesn't change.
+const ACTIONS = [
+  {g:"Popular", id:"copy",   name:"Copy",               ic:"copy",     kind:"keys",  v:"Ctrl+C"},
+  {g:"Popular", id:"paste",  name:"Paste",              ic:"clipboard",kind:"keys",  v:"Ctrl+V"},
+  {g:"Popular", id:"undo",   name:"Undo",               ic:"undo",     kind:"keys",  v:"Ctrl+Z"},
+  {g:"Popular", id:"redo",   name:"Redo",               ic:"redo",     kind:"keys",  v:"Ctrl+Y"},
+  {g:"Popular", id:"back",   name:"Back",               ic:"arrowL",   kind:"mouse", v:"Back",    hint:"Like a browser's Back button"},
+  {g:"Popular", id:"fwd",    name:"Forward",            ic:"arrowR",   kind:"mouse", v:"Forward", hint:"Like a browser's Forward button"},
+  {g:"Popular", id:"alttab", name:"Switch applications",ic:"layers",   kind:"keys",  v:"Alt+Tab"},
+  {g:"Popular", id:"close",  name:"Close window",       ic:"x",        kind:"keys",  v:"Alt+F4"},
+  {g:"Popular", id:"shot",   name:"Screenshot",         ic:"camera",   kind:"keys",  v:"Win+Shift+S"},
+  {g:"Popular", id:"play",   name:"Play/Pause",         ic:"play",     kind:"keys",  v:"MediaPlayPause"},
+  {g:"Popular", id:"volup",  name:"Volume up",          ic:"volup",    kind:"keys",  v:"VolumeUp"},
+  {g:"Popular", id:"voldn",  name:"Volume down",        ic:"voldn",    kind:"keys",  v:"VolumeDown"},
+  {g:"Popular", id:"mute",   name:"Mute",               ic:"mute",     kind:"keys",  v:"VolumeMute"},
+  {g:"More shortcuts", id:"cut",    name:"Cut",              ic:"keyboard", kind:"keys", v:"Ctrl+X"},
+  {g:"More shortcuts", id:"selall", name:"Select all",       ic:"keyboard", kind:"keys", v:"Ctrl+A"},
+  {g:"More shortcuts", id:"save",   name:"Save",             ic:"keyboard", kind:"keys", v:"Ctrl+S"},
+  {g:"More shortcuts", id:"newtab", name:"New tab",          ic:"keyboard", kind:"keys", v:"Ctrl+T"},
+  {g:"More shortcuts", id:"cltab",  name:"Close tab",        ic:"keyboard", kind:"keys", v:"Ctrl+W"},
+  {g:"More shortcuts", id:"retab",  name:"Reopen tab",       ic:"keyboard", kind:"keys", v:"Ctrl+Shift+T"},
+  {g:"More shortcuts", id:"nxtab",  name:"Next tab",         ic:"keyboard", kind:"keys", v:"Ctrl+Tab"},
+  {g:"More shortcuts", id:"pvtab",  name:"Previous tab",     ic:"keyboard", kind:"keys", v:"Ctrl+Shift+Tab"},
+  {g:"More shortcuts", id:"refresh",name:"Refresh",          ic:"keyboard", kind:"keys", v:"F5"},
+  {g:"More shortcuts", id:"zin",    name:"Zoom in",          ic:"keyboard", kind:"keys", v:"Ctrl+="},
+  {g:"More shortcuts", id:"zout",   name:"Zoom out",         ic:"keyboard", kind:"keys", v:"Ctrl+-"},
+  {g:"More shortcuts", id:"desk",   name:"Show desktop",     ic:"keyboard", kind:"keys", v:"Win+D"},
+  {g:"More shortcuts", id:"tview",  name:"Task view",        ic:"keyboard", kind:"keys", v:"Win+Tab"},
+  {g:"More shortcuts", id:"next",   name:"Next track",       ic:"keyboard", kind:"keys", v:"MediaNext"},
+  {g:"More shortcuts", id:"prev",   name:"Previous track",   ic:"keyboard", kind:"keys", v:"MediaPrev"},
+  {g:"More shortcuts", id:"enter",  name:"Enter",            ic:"keyboard", kind:"keys", v:"Enter"},
+  {g:"More shortcuts", id:"del",    name:"Delete",           ic:"keyboard", kind:"keys", v:"Delete"},
+  {g:"More shortcuts", id:"esc",    name:"Escape",           ic:"keyboard", kind:"keys", v:"Esc"},
+  {g:"Keyboard", id:"custom", name:"Custom keyboard shortcut", ic:"keyboard", kind:"keys"},
+  {g:"Keyboard", id:"text",   name:"Type text",                ic:"type",     kind:"text"},
+  {g:"Mouse", id:"mleft",  name:"Left click",   ic:"mouse",   kind:"mouse", v:"Left"},
+  {g:"Mouse", id:"mright", name:"Right click",  ic:"mouse",   kind:"mouse", v:"Right"},
+  {g:"Mouse", id:"mmid",   name:"Middle click", ic:"mouse",   kind:"mouse", v:"Middle"},
+  {g:"Mouse", id:"mdbl",   name:"Double click", ic:"mouse",   kind:"mouse", v:"DoubleClick"},
+  {g:"Mouse", id:"sup",    name:"Scroll up",    ic:"arrowU",  kind:"mouse", v:"WheelUp"},
+  {g:"Mouse", id:"sdn",    name:"Scroll down",  ic:"arrowD",  kind:"mouse", v:"WheelDown"},
+  {g:"Mouse", id:"sleft",  name:"Scroll left",  ic:"arrowL",  kind:"mouse", v:"WheelLeft"},
+  {g:"Mouse", id:"sright", name:"Scroll right", ic:"arrowR",  kind:"mouse", v:"WheelRight"},
+  {g:"Advanced", id:"macro",   name:"Macro",              ic:"zap",    kind:"macro",   hint:"Several steps in a row"},
+  {g:"Advanced", id:"run",     name:"Launch application", ic:"launch", kind:"run",     hint:"App, file, folder or website"},
+  {g:"Advanced", id:"disable", name:"Disable button",     ic:"ban",    kind:"disable", hint:"Button does nothing"},
 ];
-const QUICK = [
-  ["Copy","Ctrl+C"],["Paste","Ctrl+V"],["Cut","Ctrl+X"],["Undo","Ctrl+Z"],["Redo","Ctrl+Y"],["Save","Ctrl+S"],
-  ["Select all","Ctrl+A"],["Switch app","Alt+Tab"],["Show desktop","Win+D"],["New tab","Ctrl+T"],["Close tab","Ctrl+W"],
-  ["Reopen tab","Ctrl+Shift+T"],["Next tab","Ctrl+Tab"],["Zoom in","Ctrl+="],["Zoom out","Ctrl+-"],["Screenshot","Win+Shift+S"],
-  ["Play/Pause","MediaPlayPause"],["Next track","MediaNext"],["Vol +","VolumeUp"],["Vol −","VolumeDown"],["Mute","VolumeMute"],
-  ["Enter","Enter"],["Delete","Delete"],["Escape","Esc"],["Task view","Win+Tab"]
-];
-const MOUSE_OUT = [["Left","Left click"],["Right","Right click"],["Middle","Middle click"],["Back","Back (button 4)"],["Forward","Forward (button 5)"],["DoubleClick","Double click"],["WheelUp","Scroll up"],["WheelDown","Scroll down"],["WheelLeft","Scroll left"],["WheelRight","Scroll right"]];
+const GROUPS = ["Popular","Keyboard","Mouse","More shortcuts","Advanced"];
+const MOUSE_OUT = [["Left","Left click"],["Right","Right click"],["Middle","Middle click"],["Back","Back"],["Forward","Forward"],["DoubleClick","Double click"],["WheelUp","Scroll up"],["WheelDown","Scroll down"],["WheelLeft","Scroll left"],["WheelRight","Scroll right"]];
 const ACCENTS = [
   {k:"lavender", name:"Lavender",      dark:"#A78BFA", light:"#7C3AED"},
   {k:"blue",     name:"Electric blue", dark:"#60A5FA", light:"#2563EB"},
@@ -713,18 +790,20 @@ const ACCENTS = [
 
 let state = {config:{enabled:true,profiles:[],language:"en"}, startup:false, version:""};
 let cur = 0;          // profile shown for editing
-let sel = null;       // selected trigger, or "@detect" while detecting
+let sel = null;       // selected trigger
 let ed = null;        // editor state for the selected button
-let filter = "all";   // table filter
+let filter = "all";   // button list: "all" | "custom"
 let query = "";       // sidebar search
+let searchOpen = false;
 let active = {exe:"", profile:0};
 
 /* =====================================================================
    API
    ===================================================================== */
-const mockState = {config:{enabled:true,language:new URLSearchParams(location.search).get("lang")||"en",
-  ui:{theme:new URLSearchParams(location.search).get("theme")||"dark", accent:new URLSearchParams(location.search).get("accent")||"lavender"},
-  profiles:[
+const QS = new URLSearchParams(location.search);
+const mockState = {config:{enabled:true,language:QS.get("lang")||"en",
+  ui:{theme:QS.get("theme")||"dark", accent:QS.get("accent")||"lavender", onboarded:!QS.has("new")},
+  profiles: QS.has("new") ? [{id:"default",name:"Default (all apps)",apps:[],enabled:true,mappings:[]}] : [
   {id:"default",name:"Default (all apps)",apps:[],enabled:true,mappings:[
     {trigger:"Back",kind:"keys",mode:"tap",enabled:true,steps:[{type:"keys",value:"Ctrl+Z"}]},
     {trigger:"Forward",kind:"keys",mode:"tap",enabled:true,steps:[{type:"keys",value:"Ctrl+Y"}]},
@@ -735,13 +814,13 @@ const mockState = {config:{enabled:true,language:new URLSearchParams(location.se
   {id:"p1",name:"Photoshop",apps:["photoshop.exe"],enabled:true,mappings:[{trigger:"Back",kind:"keys",mode:"hold",enabled:true,steps:[{type:"keys",value:"Space"}]}]},
   {id:"p2",name:"Chrome",apps:["chrome.exe"],enabled:true,mappings:[{trigger:"WheelLeft",kind:"keys",mode:"tap",enabled:true,steps:[{type:"keys",value:"Ctrl+Shift+Tab"}]}]},
   {id:"p3",name:"FlexiSIGN",apps:["flexisign.exe","flexiprint.exe"],enabled:false,mappings:[]}
-]},startup:true,version:"1.6.0 (preview)",repo:"https://github.com/bisonib/MouseForge"};
+]},startup:true,version:"1.7.1 (preview)",repo:"https://github.com/bisonib/MouseForge"};
 async function api(path, body){
   if (MOCK){
     if (path==="state") return JSON.parse(JSON.stringify(mockState));
-    if (path==="apps") return [{exe:"chrome.exe",title:"New Tab - Google Chrome"},{exe:"explorer.exe",title:"Downloads"},{exe:"flexisign.exe",title:"FlexiSIGN-PRO 12 - Untitled"},{exe:"photoshop.exe",title:"Adobe Photoshop 2026"},{exe:"spotify.exe",title:"Spotify Premium"}];
+    if (path==="apps") return [{exe:"chrome.exe",title:"New Tab - Google Chrome",path:"C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"},{exe:"explorer.exe",title:"Downloads",path:"C:\\Windows\\explorer.exe"},{exe:"flexisign.exe",title:"FlexiSIGN-PRO 12 - Untitled"},{exe:"photoshop.exe",title:"Adobe Photoshop 2026"},{exe:"spotify.exe",title:"Spotify Premium",path:"C:\\Users\\me\\AppData\\Roaming\\Spotify\\Spotify.exe"}];
     if (path==="learn") return {status:"waiting",result:""};
-    if (path==="active") return {exe:"chrome.exe",profile:2};
+    if (path==="active") return {exe:QS.get("active")||"chrome.exe",profile:QS.has("active")?0:2};
     if (path==="pressed") return {seq:0,trigger:""};
     return {ok:true};
   }
@@ -774,12 +853,13 @@ function appIcon(exe, name, size){
 }
 function profIcon(p, i, size){ return i===0 ? `<span class="appic global" style="${size?`--sz:${size}px`:""}">${ic("globe", size>36?"s20":"")}</span>` : appIcon(p.apps[0]||"", p.name, size); }
 function prof(){ return state.config.profiles[cur]; }
-function profName(p, i){ return i===0 && p.name==="Default (all apps)" ? t(p.name) : p.name; }
+function profName(p, i){ return i===0 && (p.name==="Default (all apps)" || p.name==="Default") ? t("Default") : p.name; }
 function isStd(tr){ return STD.some(s=>s.t===tr); }
-function trigInfo(tr, m){
+function trigName(tr, m){
   const s = STD.find(x=>x.t===tr);
-  if (s) return {name:t(s.name), sub:t(s.sub)};
-  return {name:(m&&m.label) || t("Extra button"), sub:tr.replace(/^Key:/,"")};
+  if (s) return t(s.name);
+  if (!m) m = findMap(prof(),tr) || findMap(state.config.profiles[0],tr);
+  return (m&&m.label) || t("Extra button");
 }
 function findMap(p, tr){ return p.mappings.find(m=>m.trigger===tr); }
 function mouseOutName(v){ const o=MOUSE_OUT.find(x=>x[0]===v); return o?t(o[1]):v; }
@@ -787,19 +867,32 @@ function mouseOutName(v){ const o=MOUSE_OUT.find(x=>x[0]===v); return o?t(o[1]):
 function isPlainKey(tr){ return /^Key:/.test(tr) && !/(^|\+)(Ctrl|Alt|Shift|Win)\+/.test(tr.slice(4)) && !/^Key:F(1[3-9]|2[0-4])$/.test(tr); }
 function steps(n){ return t(n===1?"{0} step":"{0} steps", n); }
 function customizedText(n){ return n===1 ? t("1 customized") : t("{0} customized", n); }
+const isMediaKey = v => /^(Media|Volume)/.test(v);
+const normCombo = c => String(c||"").toLowerCase().replace(/\s+/g,"").replace(/^escape$/,"esc");
+// which entry of ACTIONS a mapping is
+function actionOf(m){
+  if (!m || !m.kind) return null;
+  const v = m.steps && m.steps[0] ? m.steps[0].value : "";
+  if (m.kind==="keys"){ const a = ACTIONS.find(a=>a.kind==="keys" && a.v && normCombo(a.v)===normCombo(v)); return a || ACTIONS.find(a=>a.id==="custom"); }
+  if (m.kind==="mouse"){ return ACTIONS.find(a=>a.kind==="mouse" && a.v===v) || ACTIONS.find(a=>a.id==="mleft"); }
+  return ACTIONS.find(a=>a.kind===m.kind && !a.v) || null;
+}
+// what a mapping does, in a few words (HTML)
 function summary(m){
   if (!m) return "";
-  const s = m.steps||[];
+  const a = actionOf(m), s = m.steps||[];
+  if (!a) return "";
+  if (a.v) return `<span class="txt">${esc(t(a.name))}</span>`;
   switch(m.kind){
     case "keys": return keycaps(s[0]?.value||"");
-    case "text": return `<span class="kindtag">${t("Type")}</span><span class="txt">“${esc((s[0]?.value||"").slice(0,60))}”</span>`;
-    case "mouse": return `<span class="kindtag">${t("Mouse")}</span><span class="txt">${esc(mouseOutName(s[0]?.value))}</span>`;
-    case "run": { const v=s[0]?.value||""; return `<span class="kindtag">${t("Open")}</span><span class="txt">${esc(v.split(/[\\/]/).pop()||v)}</span>`; }
-    case "disable": return `<span class="kindtag">${t("Disabled")}</span>`;
-    case "macro": return `<span class="kindtag">${t("Macro")}</span><span class="txt">${steps(s.length)} · ${s.slice(0,3).map(stepShort).join(" → ")}${s.length>3?" …":""}</span>`;
+    case "text": return `<span class="txt">${esc(t("Type"))} “${esc((s[0]?.value||"").slice(0,60))}”</span>`;
+    case "run": { const v=s[0]?.value||""; return `<span class="txt">${esc(t("Open"))} ${esc(v.split(/[\\/]/).pop()||v)}</span>`; }
+    case "disable": return `<span class="txt">${esc(t("Disabled"))}</span>`;
+    case "macro": return `<span class="txt">${esc(t("Macro"))} · ${steps(s.length)}</span>`;
   }
   return "";
 }
+function plainSummary(m){ const d=document.createElement("div"); d.innerHTML=summary(m); return d.textContent.replace(/\s+/g," ").trim(); }
 function stepShort(st){
   if(st.type==="keys") return esc(st.value);
   if(st.type==="text") return "“"+esc(String(st.value).slice(0,14))+"”";
@@ -828,13 +921,21 @@ function profileTriggers(p){
   if (p !== state.config.profiles[0]) for (const m of state.config.profiles[0].mappings) if (!isStd(m.trigger) && !list.includes(m.trigger)) list.push(m.trigger);
   return list;
 }
-// "custom" = set in this profile, "inh" = comes from Default, "" = normal behaviour
+// "custom" = set in this profile, "off" = set but turned off, "inh" = comes from Default, "" = normal behaviour
 function trigState(tr){
   const own = findMap(prof(), tr);
   if (own) return own.enabled ? "custom" : "off";
   if (cur>0){ const d = findMap(state.config.profiles[0], tr); if (d && d.enabled) return "inh"; }
   return "";
 }
+// what the button does right now in the shown profile (HTML)
+function currentText(tr){
+  const own = findMap(prof(), tr), dm = cur>0 ? findMap(state.config.profiles[0], tr) : null;
+  if (own) return summary(own) + (own.enabled ? "" : ` <span class="badge">${t("Off")}</span>`);
+  if (dm && dm.enabled) return summary(dm) + ` <span class="from">${t("from Default")}</span>`;
+  return `<span class="none">${t("Default")}</span>`;
+}
+function totalMappings(){ return state.config.profiles.reduce((n,p)=>n+p.mappings.length, 0); }
 
 /* =====================================================================
    Theme & preferences (stored in config.ui)
@@ -848,7 +949,6 @@ function applyTheme(){
   const a = ACCENTS.find(x=>x.k===ui().accent) || ACCENTS[0];
   const col = a[eff];
   document.documentElement.style.setProperty("--accent", col);
-  // readable text on the accent colour
   const n = parseInt(col.slice(1),16), lum = (0.299*(n>>16) + 0.587*((n>>8)&255) + 0.114*(n&255))/255;
   document.documentElement.style.setProperty("--on-accent", lum>0.6 ? "#0C0D10" : "#FFFFFF");
 }
@@ -856,103 +956,91 @@ sysLight.addEventListener("change", ()=>{ if (ui().theme==="system") applyTheme(
 function setPref(k, v){ ui()[k] = v; applyTheme(); applyLayout(); save(); }
 function applyLayout(){
   $("#shell").classList.toggle("collapsed", !!ui().collapsed || innerWidth < 1100);
+  const w = +ui().inspW; if (w) $("#shell").style.setProperty("--insp-w", Math.max(300, Math.min(440, w))+"px");
 }
 addEventListener("resize", ()=>{ applyLayout(); if (innerWidth>920) closeDrawer(); });
 function narrow(){ return innerWidth <= 920; }
 
 /* =====================================================================
-   Render — sidebar, header, mouse, table (the inspector is separate so
+   Render — sidebar, header, mouse, list (the editor is separate so
    background refreshes never wipe what you're typing)
    ===================================================================== */
 function render(){
   const c = state.config;
   if (cur >= c.profiles.length) cur = 0;
   document.documentElement.lang = lang()==="pt" ? "pt-BR" : "en";
-  renderSide(); renderStrips(); renderHead(); renderViz(); renderTable();
+  renderSide(); renderTop(); renderHead(); renderViz(); renderTable();
 }
 
 function renderSide(){
   const c = state.config, on = c.enabled;
   const q = query.trim().toLowerCase();
-  const apps = c.profiles.map((p,i)=>({p,i})).filter(o=>o.i>0 && (!q || o.p.name.toLowerCase().includes(q) || o.p.apps.some(a=>a.includes(q))));
+  const all = c.profiles.map((p,i)=>({p,i})).filter(o=>o.i>0);
+  const showSearch = searchOpen || all.length > 8 || q;
+  const apps = all.filter(o=>!q || o.p.name.toLowerCase().includes(q) || o.p.apps.some(a=>a.includes(q)));
   const item = ({p,i})=>{
     const live = i===active.profile && active.exe;
-    const sub = i===0 ? t("All apps") : (p.apps.length ? p.apps.join(", ") : t("No apps yet"));
-    return `<button class="pitem ${i===cur?"sel":""} ${p.enabled?"":"disabled"}" data-prof="${i}" title="${esc(profName(p,i))}">
-      ${profIcon(p,i)}
-      <span class="pt"><b>${esc(profName(p,i))}</b><small>${esc(sub)}</small></span>
+    const n = p.mappings.length;
+    const tip = i===0 ? t("Used for every app that doesn't have its own profile.") : (p.apps.join(", ") || t("No apps yet"));
+    return `<button class="pitem ${i===cur?"sel":""} ${p.enabled?"":"disabled"}" data-prof="${i}" title="${esc(profName(p,i))} — ${esc(tip)}">
+      ${profIcon(p,i)}<span class="pt">${esc(profName(p,i))}</span>
       ${live?`<span class="live-dot" title="${esc(t("Active in Windows right now"))}"></span>`:""}
-      <span class="meta"><span class="cnt" title="${esc(customizedText(p.mappings.length))}">${p.mappings.length}</span>
-      <span class="more" data-pmenu="${i}" role="button" tabindex="0" title="${esc(t("More options"))}">${ic("more","s14")}</span></span>
+      ${n?`<span class="cnt" title="${esc(customizedText(n))}">${n}</span>`:""}
     </button>`;
   };
   $("#side").innerHTML = `
     <div class="brand">
       <button class="colbtn-c btn ghost icon" data-act="collapse" title="${esc(t("Expand sidebar"))}"><img src="${LOGO}" alt=""></button>
-      <img class="txt" src="${LOGO}" alt="">
-      <div class="txt"><div class="nm">MouseForge</div><div class="ver">${esc(state.version||"")}</div></div>
-      <span class="sp"></span>
+      <img class="txt" src="${LOGO}" alt=""><div class="txt nm">MouseForge</div>
+      <span class="sp txt"></span>
       <button class="btn ghost sm icon colbtn" data-act="collapse" title="${esc(t("Collapse sidebar"))}">${ic("panel","s14")}</button>
     </div>
-    <div class="status ${on?"":"off"}" data-act="statusClick" title="${esc(t("Turn remapping on/off"))}">
-      <span class="st-dot"></span>
-      <span class="txt"><b>${on?t("Remapping on"):t("Remapping paused")}</b><small>${on?t("Buttons are remapped"):t("Your mouse works normally")}</small></span>
+    <div class="master ${on?"":"off"}" data-act="masterClick" title="${esc(t("Turn remapping on/off"))}">
+      <span class="st-dot"></span><span class="txt">${t("Remapping")}</span>${on?"":`<span class="state">${t("Paused")}</span>`}
       <label class="sw sm"><input type="checkbox" id="masterSw" ${on?"checked":""} aria-label="${esc(t("Turn remapping on/off"))}"><span></span></label>
     </div>
-    <div class="search">${ic("search","s14")}<input id="search" placeholder="${esc(t("Search apps"))}" value="${esc(query)}" autocomplete="off"><kbd>Ctrl F</kbd></div>
     <div class="plist" id="plist">
-      <div class="sect-label"><span>${t("Global")}</span></div>
       ${item({p:c.profiles[0],i:0})}
-      <div class="sect-label"><span>${t("Apps")}</span><button class="btn ghost sm icon" data-act="addApp" title="${esc(t("Add app"))}">${ic("plus","s14")}</button></div>
+      <div class="sect-label"><span>${t("Applications")}</span>${all.length?`<button class="btn ghost sm icon" data-act="search" title="${esc(t("Search apps"))} (Ctrl+F)">${ic("search","s14")}</button>`:""}</div>
+      ${showSearch?`<div class="search">${ic("search","s14")}<input id="search" placeholder="${esc(t("Search apps"))}" value="${esc(query)}" autocomplete="off"></div>`:""}
       ${apps.map(item).join("") || (q ? `<div class="empty-s">${t("No apps match your search.")}</div>` : "")}
-      <button class="add-row" data-act="addApp" title="${esc(t("Add app"))}"><span class="plus">${ic("plus","s14")}</span><span>${t("Add app")}</span></button>
+      <button class="add-row" data-act="addApp" title="${esc(t("Add application"))}"><span class="plus">${ic("plus","s14")}</span><span>${t("Add application")}</span></button>
     </div>
     <div class="side-foot">
       <button class="navbtn" data-act="settings" title="${esc(t("Settings & help"))}">${ic("settings")}<span>${t("Settings & help")}</span></button>
-      <div class="langrow"><button data-lang="en" class="${lang()==="en"?"sel":""}">English</button><button data-lang="pt" class="${lang()==="pt"?"sel":""}">Português</button></div>
     </div>`;
 }
 
-function renderStrips(){
-  let h = "";
+// slim line above the header: update notice (only when there is one) and the app in front
+function renderTop(){
   const c = state.config;
-  if (!c.enabled) h += `<div class="strip warn">${ic("pause")}<span class="txt">${t("Remapping is paused. Your mouse works normally until you turn it back on.")}</span><button class="btn sm" data-act="resume">${ic("power","s14")}${t("Turn on")}</button></div>`;
+  let h = "";
   if (upd && upd.available && !updDismissed && c.updateCheck!==false)
-    h += `<div class="strip acc">${ic("download")}<span class="txt">${t("<b>MouseForge {0}</b> is available — you have {1}.", esc(upd.latest), esc(upd.current))}</span><button class="btn sm primary" data-act="updGo" ${updRunning?"disabled":""}>${t("Update now")}</button><button class="btn sm ghost" data-act="updLater">${t("Later")}</button></div>`;
+    h += `<div class="upd">${ic("download","s14")}<span class="txt">${t("<b>MouseForge {0}</b> is available.", esc(upd.latest))}</span><button class="btn sm primary" data-act="updGo" ${updRunning?"disabled":""}>${t("Update now")}</button><button class="btn sm ghost icon" data-act="updLater" title="${esc(t("Later"))}">${ic("x","s14")}</button></div>`;
   if (active.exe){
-    const i = active.profile < c.profiles.length ? active.profile : 0, p = c.profiles[i];
-    h += `<div class="strip"><span class="live-dot"></span><span class="txt">${t("In use now: <b>{0}</b> → <b>{1}</b>", esc(active.exe), esc(profName(p,i)))}</span>`
-      + (i===0 ? `<button class="btn sm" data-act="mkProf">${ic("plus","s14")}${t("Add {0} as an app", esc(active.exe))}</button>` : "")
-      + (cur!==i ? `<button class="btn sm ghost" data-act="goActive">${t("Show")}</button>` : "") + `</div>`;
+    const i = active.profile < c.profiles.length ? active.profile : 0;
+    h += `<div class="now" title="${esc(t("The app you used last. Its profile is the one in use."))}"><span class="live-dot"></span><span>${t("Now using")}</span><b>${esc(active.exe)}</b>`
+      + (i===0 ? `<button class="linkbtn" data-act="mkProf">${t("Add as app")}</button>` : (cur!==i ? `<button class="linkbtn" data-act="goActive">${t("Show")}</button>` : ""))
+      + `</div>`;
   }
-  $("#strips").innerHTML = h;
+  $("#topbar").innerHTML = h;
 }
 
 function renderHead(){
-  const p = prof(), isDef = cur===0, live = cur===active.profile && active.exe;
-  let status;
-  if (live) status = `<span class="pill ok" title="${esc(t("Active in Windows right now"))}"><span class="dot"></span>${t("In use")}</span>`;
-  else if (!p.enabled) status = `<span class="pill off">${t("Off")}</span>`;
-  else status = `<span class="pill"><span class="dot" style="color:var(--success)"></span>${t("Enabled")}</span>`;
-  let meta = status + `<span class="sep"></span><span>${customizedText(p.mappings.length)}</span><span class="sep"></span>`;
-  if (isDef) meta += `<span>${t("Applies to every app unless an app profile changes a button.")}</span>`;
-  else meta += `<span>${t("Used in:")}</span>` + p.apps.map((a,i)=>`<span class="chip">${appIcon(a,a,16)}${esc(a)}<button class="x" data-rmapp="${i}" title="${esc(t("Remove"))}">${ic("x","s14")}</button></span>`).join("")
-       + `<button class="chip add" data-act="addProgram">${ic("plus","s14")}${t("Add program")}</button>`;
-  let acts = "";
-  if (!isDef) acts += `<label class="lbl" title="${esc(t("Turn this profile on/off"))}">${p.enabled?t("Enabled"):t("Off")}<span class="sw"><input type="checkbox" id="profSw" ${p.enabled?"checked":""}><span></span></span></label>`;
-  acts += `<button class="btn primary" data-act="detect">${ic("crosshair")}${t("Detect button")}</button>`;
-  acts += `<button class="btn icon" data-pmenu="${cur}" title="${esc(t("More options"))}">${ic("more")}</button>`;
-  $("#phead").innerHTML = `${profIcon(p,cur,44)}<div class="ttl"><h1>${esc(profName(p,cur))}</h1><div class="meta">${meta}</div></div><div class="acts">${acts}</div>`;
+  const p = prof(), isDef = cur===0, live = cur===active.profile && active.exe && state.config.enabled;
+  let badges = "";
+  if (live) badges += `<span class="badge ok" title="${esc(t("Active in Windows right now"))}">${t("Active")}</span>`;
+  if (!p.enabled) badges += `<span class="badge">${t("Off")}</span>`;
+  let meta;
+  if (isDef) meta = `<span>${t("Used for every app that doesn't have its own profile.")}</span>`;
+  else meta = p.apps.map((a,i)=>`<span class="chip">${appIcon(a,a,16)}${esc(a)}<button class="x" data-rmapp="${i}" title="${esc(t("Remove"))}">${ic("x","s14")}</button></span>`).join("")
+       + `<button class="chip add" data-act="addProgram" title="${esc(t("Add program"))}">${ic("plus","s14")}</button>`;
+  $("#phead").innerHTML = `${profIcon(p,cur,40)}<div class="ttl"><div class="tl"><h1>${esc(profName(p,cur))}</h1>${badges}</div><div class="meta">${meta}</div></div>
+    <div class="acts"><button class="btn primary" data-act="detect">${ic("crosshair")}${t("Detect button")}</button>
+    <button class="btn icon" data-pmenu="${cur}" title="${esc(t("More options"))}">${ic("more")}</button></div>`;
 }
 
 /* ---------- interactive mouse ---------- */
-function hsCls(tr, extra=""){ const s = trigState(tr); return `hs ${extra} ${s} ${sel===tr?"sel":""}`; }
-function hsTitle(tr){
-  const own = findMap(prof(), tr), d = cur>0 ? findMap(state.config.profiles[0], tr) : null;
-  const txt = own ? plainSummary(own) : (d && d.enabled) ? t("Uses Default:")+" "+plainSummary(d) : t("Normal behavior");
-  return `<title>${esc(trigInfo(tr).name)} — ${esc(txt)}</title>`;
-}
-function plainSummary(m){ const d=document.createElement("div"); d.innerHTML=summary(m); return d.textContent.replace(/\s+/g," ").trim(); }
 // Overlay regions supplied with the artwork (MouseForge-v2/regions.json), mapped to engine trigger names.
 const MOUSE_VIEWS = {
   top: {img:"mouse-top.png", w:235, h:363, regions:[
@@ -979,50 +1067,59 @@ function mouseView(key, label){
   const v = MOUSE_VIEWS[key];
   const paths = v.regions.map(([id,tr,d,hit])=> hit
     ? `<path class="hs hit" data-t="${tr}" d="${d}" aria-hidden="true"/>`
-    : `<path class="${hsCls(tr)}" data-t="${tr}" data-id="${id}" d="${d}" tabindex="0" role="button" aria-label="${esc(trigInfo(tr).name)}" aria-pressed="${sel===tr}">${hsTitle(tr)}</path>`).join("");
+    : `<path class="hs ${trigState(tr)} ${sel===tr?"sel":""}" data-t="${tr}" data-id="${id}" d="${d}" tabindex="0" role="button" aria-label="${esc(trigName(tr))}" aria-pressed="${sel===tr}"/>`).join("");
   return `<figure class="mview ${key}"><img src="${MOUSE_IMG}${v.img}" alt="" draggable="false">
-    <svg viewBox="0 0 ${v.w} ${v.h}" preserveAspectRatio="none" role="group" aria-label="${esc(label)}">${paths}</svg>
-    <figcaption>${esc(label)}</figcaption></figure>`;
+    <svg viewBox="0 0 ${v.w} ${v.h}" preserveAspectRatio="none" role="group" aria-label="${esc(label)}">${paths}</svg></figure>`;
 }
+function showHint(){ return !ui().hintHidden && totalMappings() < 2; }
 function renderViz(){
-  const extras = profileTriggers(prof()).filter(x=>!isStd(x));
-  const chips = extras.map(tr=>{
-    const m = findMap(prof(),tr) || findMap(state.config.profiles[0],tr);
-    return `<button class="lchip ${trigState(tr)} ${sel===tr?"sel":""}" data-t="${esc(tr)}" title="${esc(trigInfo(tr,m).name)}">${ic("keyboard","s14")}<span>${esc(trigInfo(tr,m).name)}</span>${keycaps(tr.replace(/^Key:/,""))}</button>`;
-  }).join("");
-  $("#viz").innerHTML = `<div class="card-h"><h2>${t("Mouse")}</h2><span class="sp"></span>
-      <div class="legend"><span><i class="s"></i>${t("Selected")}</span><span><i class="c"></i>${t("Customized")}</span>${cur>0?`<span><i class="h"></i>${t("From Default")}</span>`:""}<span><i></i>${t("Normal")}</span></div></div>
-    <div class="stage">${mouseView("top", t("Top view"))}${mouseView("sideview", t("Side view"))}</div>
-    ${extras.length?`<div class="learned"><div class="lt">${t("Learned buttons")}</div>${chips}</div>`:""}`;
+  $("#viz").innerHTML = (showHint() ? `<div class="hint">${ic("pointer","s14")}<span>${t("Click a mouse button to customize what it does.")}</span><button class="btn ghost sm icon" data-act="hideHint" title="${esc(t("Got it"))}">${ic("x","s14")}</button></div>` : "")
+    + `<div class="stage ${state.config.enabled?"":"paused"}" title="${state.config.enabled?"":esc(t("Remapping is paused"))}">${mouseView("top", t("Top view"))}${mouseView("sideview", t("Side view"))}</div>`;
 }
+// tooltip: button name + what it does
+function showTip(el, x, y){
+  const tr = el.dataset.t, tip = $("#tip");
+  tip.innerHTML = `<b>${esc(trigName(tr))}</b><span>${currentText(tr).replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim()}</span>`;
+  tip.classList.add("show");
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.left = Math.min(innerWidth - w - 8, x + 14) + "px";
+  tip.style.top = Math.max(8, y - h - 12) + "px";
+}
+function hideTip(){ $("#tip").classList.remove("show"); }
 
-/* ---------- assignment table ---------- */
+/* ---------- button list ---------- */
 function renderTable(){
   const p = prof(), all = profileTriggers(p);
-  const counts = {all:all.length, custom:all.filter(x=>findMap(p,x)).length, def:all.filter(x=>!findMap(p,x)).length, learned:all.filter(x=>!isStd(x)).length};
-  const list = all.filter(tr => filter==="all" || (filter==="custom" && findMap(p,tr)) || (filter==="def" && !findMap(p,tr)) || (filter==="learned" && !isStd(tr)));
-  const seg = [["all","All"],["custom","Custom"],["def","Default"],["learned","Learned"]]
-    .map(([k,l])=>`<button class="${filter===k?"sel":""}" data-filter="${k}">${t(l)}<span class="n">${counts[k]}</span></button>`).join("");
-  const rows = list.map(tr=>rowHTML(tr)).join("") || `<div class="empty">${t("No buttons match this filter.")}</div>`;
-  $("#tableCard").innerHTML = `<div class="card-h"><h2>${t("Buttons")}</h2><span class="sp"></span><div class="seg">${seg}</div></div>
-    <div class="tbl"><div class="thead"><span></span><span>${t("Button")}</span><span>${t("Action")}</span><span class="c-st">${t("Status")}</span><span></span><span></span></div>${rows}</div>
-    <div class="tbl-foot">${ic("info","s14")}<span>${cur>0?t("Buttons on “From Default” use the Default profile's setting in this app."):t("Side buttons that send a key combo can be added with Detect button.")}</span></div>`;
+  const nCustom = all.filter(x=>findMap(p,x)).length;
+  if (filter==="custom" && !nCustom) filter = "all";
+  const list = all.filter(tr => filter==="all" || findMap(p,tr));
+  const seg = `<div class="seg"><button class="${filter==="all"?"sel":""}" data-filter="all">${t("All buttons")}</button><button class="${filter==="custom"?"sel":""}" data-filter="custom" ${nCustom?"":"disabled"}>${t("Customized")}<span class="n">${nCustom}</span></button></div>`;
+  $("#tableCard").innerHTML = `<div class="list-h"><h2>${t("Buttons")}</h2><span class="sp"></span>${seg}</div>
+    ${list.map(rowHTML).join("") || `<div class="empty">${t("No buttons match this filter.")}</div>`}`;
 }
 function rowHTML(tr){
-  const p = prof(), m = findMap(p,tr), dm = cur>0 ? findMap(state.config.profiles[0],tr) : null;
-  const info = trigInfo(tr, m || dm), st = trigState(tr);
-  let act, pill;
-  if (m){ act = summary(m); pill = m.enabled ? `<span class="pill accent">${t("Custom")}</span>` : `<span class="pill off">${t("Off")}</span>`; }
-  else if (dm && dm.enabled){ act = `<span class="inh">${t("Uses Default:")}</span>${summary(dm)}`; pill = `<span class="pill outline">${t("From Default")}</span>`; }
-  else { act = `<span class="none">${t("Normal behavior")}</span>`; pill = `<span class="pill">${t("Default")}</span>`; }
-  if (m && m.mode==="hold" && (m.kind==="keys"||m.kind==="mouse")) act += `<span class="kindtag">${t("Hold")}</span>`;
-  const warn = isPlainKey(tr) ? `<span class="warnmark" title="${esc(t("This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.").replace(/<\/?b>/g,""))}">${ic("alert","s14")}</span>` : "";
-  const sw = m ? `<label class="sw sm" data-stop title="${esc(t("Enable/disable"))}"><input type="checkbox" data-toggle="${esc(tr)}" ${m.enabled?"checked":""}><span></span></label>` : "<span></span>";
-  return `<div class="trow ${st==="custom"||st==="off"?"custom":""} ${m&&!m.enabled?"off":""} ${sel===tr?"sel":""}" data-t="${esc(tr)}" role="button" tabindex="0">
+  const p = prof(), m = findMap(p,tr), st = trigState(tr);
+  let status = "";
+  if (m && !m.enabled) status += `<span class="badge">${t("Off")}</span>`;
+  if (isPlainKey(tr)) status += `<span class="warnmark" title="${esc(t("This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.").replace(/<\/?b>/g,""))}">${ic("alert","s14")}</span>`;
+  return `<div class="trow ${st==="custom"||st==="off"?"custom":""} ${st==="off"?"off":""} ${sel===tr?"sel":""}" data-t="${esc(tr)}" role="button" tabindex="0">
     <span class="bi">${btnGlyph(tr)}</span>
-    <span class="bn"><b>${esc(info.name)}</b><small>${isStd(tr)?esc(info.sub):esc(tr.replace(/^Key:/,""))}</small></span>
-    <span class="act">${warn}${act}</span>
-    <span class="st">${pill}</span>${sw}<span class="chev">${ic("chevR","s14")}</span></div>`;
+    <span class="bn"><b>${esc(trigName(tr))}</b>${isStd(tr)?"":`<span class="ltag" title="${esc(t("Learned button"))}: ${esc(tr.replace(/^Key:/,""))}">${t("Learned")}</span>`}</span>
+    <span class="act">${currentText(tr).replace(` <span class="badge">${t("Off")}</span>`,"")}</span>
+    <span class="st">${status}</span>
+    <button class="rmore" data-rmenu="${esc(tr)}" title="${esc(t("More options"))}">${ic("more","s14")}</button></div>`;
+}
+function rowMenu(anchor, tr){
+  const m = findMap(prof(), tr);
+  let h = mi("edit","pencil",t("Change what it does"));
+  if (m) h += mi("toggle","power", m.enabled?t("Turn off for now"):t("Turn back on"));
+  if (m) h += `<div class="msep"></div>` + mi("reset","reset",t("Reset to default"));
+  openMenu(anchor, h, async act=>{
+    if (act==="edit") return select(tr);
+    if (act==="toggle"){ m.enabled = !m.enabled; if (ed && ed.trigger===tr){ ed.m.enabled = m.enabled; const o = JSON.parse(ed.orig); o[1].enabled = m.enabled; ed.orig = JSON.stringify(o); }
+      render(); if (ed && ed.trigger===tr) rerenderEditor(); save(m.enabled?t("Turned on"):t("Turned off")); }
+    if (act==="reset") resetTrigger(tr);
+  });
 }
 
 /* ---------- live "button pressed" highlight ---------- */
@@ -1044,21 +1141,21 @@ async function pollPressed(){
 setInterval(pollPressed, 150);
 
 /* =====================================================================
-   Inspector — edit the selected button in place
+   Editor — 1 the button · 2 choose an action · 3 behaviour · 4 apply
    ===================================================================== */
-function blankMapping(tr){ return {trigger:tr||"", label:"", kind:"keys", mode:"tap", enabled:true, steps:[{type:"keys",value:""}]}; }
+function blankMapping(tr){ return {trigger:tr||"", label:"", kind:"", mode:"tap", enabled:true, steps:[]}; }
 function buildEd(tr){
   const p = prof(), existing = findMap(p,tr);
-  ed = {trigger:tr, existing:!!existing, m: existing ? JSON.parse(JSON.stringify(existing)) : blankMapping(tr), detected:false, needOrig:true};
+  ed = {trigger:tr, existing:!!existing, m: existing ? JSON.parse(JSON.stringify(existing)) : blankMapping(tr), detected:false, needOrig:true, adv:false};
   if (!existing && cur>0){ const dm = findMap(state.config.profiles[0], tr); if (dm) ed.m.label = dm.label||""; }
-  if (!ed.m.steps || (!ed.m.steps.length && ed.m.kind!=="disable")) ed.m.steps=[{type:"keys",value:""}];
+  if (!ed.m.steps) ed.m.steps = [];
   ed.orig = snap();
 }
 function snap(){ return JSON.stringify([ed.trigger, ed.m]); }
 function isDirty(){ if (!ed) return false; if ($("#insp .insp-body")) collectFields(); return snap() !== ed.orig; }
 async function guardDirty(){
   if (!isDirty()) return true;
-  return await dialog({title:t("Discard changes?"), body:`<p>${t("You changed this button but didn't save.")}</p>`, ok:t("Discard"), cancel:t("Keep editing"), danger:true});
+  return await dialog({title:t("Discard changes?"), body:`<p>${t("You changed this button but didn't apply the changes.")}</p>`, ok:t("Discard"), cancel:t("Keep editing"), danger:true});
 }
 async function select(tr){
   if (tr===sel && ed) { openDrawer(); return; }
@@ -1073,78 +1170,76 @@ function closeDrawer(){ $("#insp").classList.remove("open"); $("#scrim").classLi
 
 function renderInsp(animate){
   const el = $("#insp");
-  if (sel==="@detect") el.innerHTML = detectHTML();
-  else if (!sel || !ed) el.innerHTML = `<div class="insp-head" style="border:none"><div class="eyebrow">${t("Button")}</div></div>
-    <div class="insp-empty"><div class="art">${ic("pointer","s20")}</div><h3>${t("Select a button")}</h3><p>${t("Click a button on the mouse or in the list to change what it does.")}</p>
-    <p class="dim">${t("Side button not listed? Detect it by pressing it.")}</p><button class="btn" data-act="detect">${ic("crosshair")}${t("Detect button")}</button></div>`;
+  if (!sel || !ed) el.innerHTML = `<div class="grip" id="grip"></div><div class="insp-empty"><div class="art">${ic("pointer","s20")}</div><h3>${t("Select a button")}</h3><p>${t("Click a button on the mouse or in the list to change what it does.")}</p>
+    <button class="btn" data-act="detect" style="margin-top:8px">${ic("crosshair")}${t("Detect button")}</button></div>`;
   else {
-    el.innerHTML = editorHTML(); wireEditor();
+    el.innerHTML = `<div class="grip" id="grip"></div>` + editorHTML(); wireEditor();
     if (ed.needOrig){ collectFields(); ed.orig = snap(); ed.needOrig = false; }
     updateDirty();
   }
-  if (animate){ const b = el.querySelector(".insp-body,.insp-empty,.listen"); b && b.classList.add("fade-in"); }
-  if (sel==="@detect") wireDetect();
+  if (animate){ const b = el.querySelector(".insp-body,.insp-empty"); b && b.classList.add("fade-in"); }
+  wireGrip();
 }
 
 function editorHTML(){
-  const m = ed.m, tr = ed.trigger, learned = !tr || !isStd(tr);
-  const own = findMap(prof(), tr), dm = cur>0 && tr ? findMap(state.config.profiles[0], tr) : null;
-  const info = tr ? trigInfo(tr, m) : {name: m.label || t("Extra button"), sub:""};
-  let curTxt;
-  if (own) curTxt = summary(own) + (own.enabled?"":` <span class="pill off">${t("Off")}</span>`);
-  else if (dm && dm.enabled) curTxt = `<span class="pill outline">${t("From Default")}</span>${summary(dm)}`;
-  else curTxt = `<span class="dim">${t("Normal behavior")}</span>`;
+  const m = ed.m, tr = ed.trigger, learned = !isStd(tr), own = findMap(prof(), tr);
+  const a = actionOf(m);
   let h = `<div class="insp-head">
-    <div class="eyebrow">${learned?t("Learned button"):t("Button")}<span class="sp"></span>
-      <button class="btn ghost sm icon insp-close" data-act="closeInsp" title="${esc(t("Close"))}">${ic("x","s14")}</button></div>
-    <div class="ih"><span class="bigic ${own?"custom":""}">${btnGlyph(tr||"Key:")}</span><div class="tx"><h2>${esc(info.name)}</h2>
-      <small>${learned ? (tr?keycaps(tr.replace(/^Key:/,"")):"") : esc(info.sub)}</small></div></div>
-    <div class="cur"><span class="lab">${t("Currently:")}</span>${curTxt}</div></div>
+    <span class="bigic ${own?"custom":""}">${btnGlyph(tr)}</span>
+    <div class="tx"><div class="nmrow"><h2>${esc(learned ? (m.label || t("Extra button")) : trigName(tr))}</h2>
+      ${learned?`<button class="btn ghost sm icon" id="renameBtn" title="${esc(t("Rename this button"))}">${ic("pencil","s14")}</button>`:""}</div>
+      <div class="cur">${currentText(tr)}</div></div>
+    <button class="btn ghost sm icon insp-close" data-act="closeInsp" title="${esc(t("Close"))}">${ic("x","s14")}</button>
+  </div>
   <div class="insp-body">`;
-  if (ed.detected) h += `<div class="detected">${ic("check")}<span>${t("Detected")}</span>${keycaps(tr.replace(/^Key:/,""))}</div>`;
-  if (learned){
-    h += `<div class="input-box"><div class="fl">${ic("keyboard","s14")}${t("Input")}</div>
-      <div class="row2"><input id="trigManual" placeholder="${esc(t("e.g. Ctrl+Alt+F1"))}" value="${esc(tr?tr.replace(/^Key:/,""):"")}" title="${esc(t("Key combo it sends"))}"><button class="btn" id="learnBtn">${ic("crosshair","s14")}${t("Learn again")}</button></div>
-      <div class="fld"><label for="labelIn">${t("Name")}</label><input id="labelIn" placeholder="${esc(t("e.g. Side 1"))}" value="${esc(m.label||"")}"></div>
-      ${tr && isPlainKey(tr)
-        ? `<div class="note">${ic("alert","s14")}<span>${t("This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.")}</span></div>`
-        : `<div class="note info">${ic("info","s14")}<span>${t("Razer tip: in Synapse, set each side button to a combo your keyboard never uses — like <b>Ctrl+Alt+F1</b>, <b>Ctrl+Alt+F2</b>… Then learn it here. If a side button just types “1”, your keyboard's 1 key would trigger it too.")}</span></div>`}
-    </div>`;
-  }
-  if (tr==="Left") h += `<div class="note">${ic("alert","s14")}<span>${t("Careful: changing Left click can make the mouse hard to use. Tip: put it in an app profile instead of Default. You can always pause remapping from the tray icon.")}</span></div>`;
-  if (!own && dm && dm.enabled) h += `<div class="note info">${ic("layers","s14")}<span>${t("This app uses the Default profile's setting for this button. Pick an action below to change it just for this app.")}</span></div>`;
-  const kd = KINDS.find(k=>k.k===m.kind);
-  h += `<div class="fld"><div class="fl">${t("Action")}</div><div class="kinds">${KINDS.map(k=>`<button class="kind ${m.kind===k.k?"sel":""}" data-kind="${k.k}" title="${esc(t(k.desc))}">${ic(k.ic,"s18")}<span>${t(k.name)}</span></button>`).join("")}</div></div>
-    ${kd?`<div class="kdesc">${t(kd.desc)}</div>`:""}
-    <div id="kindFields" style="display:flex;flex-direction:column;gap:16px">${kindFields()}</div>
+  if (tr==="Left") h += `<div class="note">${ic("alert","s14")}<span>${t("Changing Left click can make your mouse hard to use. Tip: change it in an app profile instead of Default.")}</span></div>`;
+  h += `<div class="fld"><div class="fl">${t("What should this button do?")}</div>
+    <button class="picker ${a?"":"empty"}" id="actBtn" data-act="actMenu" aria-haspopup="listbox">${a?ic(a.ic,"s18"):ic("search","s18")}<span class="lbl">${a?esc(t(a.name)):esc(t("Choose an action…"))}</span>${ic("chevD","s14 chev")}</button></div>
+    ${actionFields(a)}
+    ${advancedHTML(a, own)}
   </div>
   <div class="insp-foot">
-    <button class="btn sm" id="edTest" title="${esc(t("Runs the action 2 seconds after you click, so you can switch to another window"))}">${ic("play","s14")}${t("Test in 2s")}</button>
-    ${own?`<button class="btn sm ghost icon" id="edReset" title="${esc(t("Reset to default"))}">${ic("reset","s14")}</button>`:""}
-    <span class="sp"></span><span class="dirty" id="dirtyMark"><span class="dot"></span>${t("Unsaved changes")}</span>
-    <button class="btn primary" id="edSave">${ic("check","s14")}${t("Save")}</button>
+    ${own?`<button class="btn ghost sm" id="edReset" title="${esc(t("Go back to what this button normally does"))}">${ic("reset","s14")}${t("Reset to default")}</button>`:""}
+    <span class="sp"></span>
+    <button class="btn primary" id="edSave" disabled>${ic("check","s14")}${t("Apply changes")}</button>
   </div>`;
   return h;
 }
-function mouseOptions(sel){ return MOUSE_OUT.map(o=>`<option value="${o[0]}" ${sel===o[0]?"selected":""}>${t(o[1])}</option>`).join(""); }
-function kindFields(){
+// only the settings the chosen action needs
+function actionFields(a){
+  if (!a) return "";
   const m = ed.m, s = m.steps[0] || {};
-  const modeSeg = `<div class="fld"><div class="fl">${t("When the button is pressed")}</div><div class="seg full"><button data-mode="tap" class="${m.mode!=="hold"?"sel":""}">${t("Tap once")}</button><button data-mode="hold" class="${m.mode==="hold"?"sel":""}">${t("Hold while held down")}</button></div></div>`;
-  switch(m.kind){
-    case "keys": return `<div class="fld"><label for="comboIn">${t("Keys to send")}</label><div class="row2"><input id="comboIn" placeholder="${esc(t("e.g. Ctrl+Shift+T"))}" value="${esc(s.value||"")}" autocomplete="off"><button class="btn rec" id="recBtn">${ic("circle","s14")}${t("Record")}</button></div>
-      <div id="comboPreview">${keycaps(s.value||"")}</div></div>
-      <details class="qk"><summary>${ic("chevR","s14 chev")}${t("Common shortcuts")}</summary><div class="qlist">${QUICK.map(q=>`<button data-quick="${esc(q[1])}"><span>${esc(t(q[0]))}</span>${keycaps(q[1])}</button>`).join("")}</div></details>` + modeSeg;
+  if (a.v && a.kind==="keys") return isMediaKey(a.v) ? "" : `<div class="sends">${t("Sends")} ${keycaps(a.v)}</div>`;
+  if (a.v) return a.hint ? `<div class="sends">${esc(t(a.hint))}</div>` : "";
+  switch(a.id){
+    case "custom": return `<div class="fld"><label for="comboIn">${t("Shortcut")}</label><div class="row2"><input id="comboIn" placeholder="${esc(t("e.g. Ctrl+Shift+T"))}" value="${esc(s.value||"")}" autocomplete="off"><button class="btn rec" id="recBtn">${ic("circle","s14")}${t("Record")}</button></div>
+      <div id="comboPreview">${keycaps(s.value||"")}</div></div>`;
     case "text": return `<div class="fld"><label for="textIn">${t("Text to type")}</label><textarea id="textIn" rows="4" placeholder="${esc(t("Hello! Your sign is ready for pickup."))}">${esc(s.value||"")}</textarea></div>`;
-    case "mouse": return `<div class="fld"><label for="mouseIn">${t("Acts as")}</label><select id="mouseIn">${mouseOptions(s.value)}</select></div>` + modeSeg;
-    case "run": return `<div class="fld"><label for="runIn">${t("Program, file, folder or web address")}</label><input id="runIn" placeholder="C:\\Program Files\\App\\app.exe  or  https://…" value="${esc(s.value||"")}"></div>
-      <div class="fld"><label for="argsIn">${t("Arguments (optional)")}</label><input id="argsIn" value="${esc(s.args||"")}"></div>
-      <div class="note info">${ic("info","s14")}<span>${t("Tip: in File Explorer, Shift + right-click a file → “Copy as path”, then paste it here (remove the quotes).")}</span></div>`;
-    case "disable": return `<div class="note info">${ic("ban","s14")}<span>${cur===0?t("This button will do nothing."):t("This button will do nothing in this app.")}</span></div>`;
-    case "macro": return `<div class="fld"><div class="fl">${t("Steps (run top to bottom)")}</div><div class="steps">${m.steps.map(stepRow).join("")}</div>
+    case "run": return `<div class="fld"><label for="runIn">${t("Program, file, folder or web address")}</label><input id="runIn" placeholder="C:\\Program Files\\App\\app.exe  ·  https://…" value="${esc(s.value||"")}">
+      <button class="btn sm" id="pickRun" data-act="pickRun" style="align-self:flex-start">${ic("app","s14")}${t("Choose an open app")}</button></div>`;
+    case "disable": return `<div class="sends">${cur===0?t("This button will do nothing."):t("This button will do nothing in this app.")}</div>`;
+    case "macro": return `<div class="fld"><div class="fl">${t("Steps")} <small>${t("run top to bottom")}</small></div><div class="steps">${m.steps.map(stepRow).join("")}</div>
       <div class="addsteps"><button class="btn sm" data-addstep="keys">${t("＋ Keys")}</button><button class="btn sm" data-addstep="text">${t("＋ Text")}</button><button class="btn sm" data-addstep="delay">${t("＋ Wait")}</button><button class="btn sm" data-addstep="mouse">${t("＋ Click")}</button><button class="btn sm" data-addstep="run">${t("＋ Open")}</button></div></div>`;
   }
   return "";
 }
+function advancedHTML(a, own){
+  const m = ed.m, tr = ed.trigger, learned = !isStd(tr);
+  const sw = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${on?"checked":""}><span></span></label>`;
+  let b = "";
+  if (a && (m.kind==="keys" || m.kind==="mouse"))
+    b += `<div class="optrow"><div class="tx"><b>${t("Hold while the button is held")}</b><small>${t("Keeps the keys or click pressed for as long as you hold the button, instead of a single tap.")}</small></div>${sw("holdSw", m.mode==="hold")}</div>`;
+  if (a && m.kind==="run") b += `<div class="fld"><label for="argsIn">${t("Arguments (optional)")}</label><input id="argsIn" value="${esc((m.steps[0]||{}).args||"")}"></div>`;
+  if (own) b += `<div class="optrow"><div class="tx"><b>${t("Active")}</b><small>${t("Turn off to keep this setting but not use it for now.")}</small></div>${sw("enSw", m.enabled)}</div>`;
+  if (a && m.kind!=="disable") b += `<div class="optrow"><div class="tx"><b>${t("Try it")}</b><small>${t("Runs the action 2 seconds after you click, so you can switch to another window")}</small></div><button class="btn sm" id="edTest">${ic("play","s14")}${t("Test")}</button></div>`;
+  if (learned){
+    b += `<div class="fld"><label for="trigManual">${t("Key combination this button sends")}</label><div class="row2"><input id="trigManual" value="${esc(tr.replace(/^Key:/,""))}" placeholder="${esc(t("e.g. Ctrl+Alt+F1"))}"><button class="btn" id="learnBtn">${ic("crosshair","s14")}${t("Detect again")}</button></div></div>`;
+    if (isPlainKey(tr)) b += `<div class="note">${ic("alert","s14")}<span>${t("This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.")}</span></div>`;
+  }
+  if (!b) return "";
+  return `<details class="adv" id="adv" ${ed.adv?"open":""}><summary>${ic("chevR","s14")}${t("Advanced settings")}</summary><div class="adv-b">${b}</div></details>`;
+}
+function mouseOptions(sel){ return MOUSE_OUT.map(o=>`<option value="${o[0]}" ${sel===o[0]?"selected":""}>${t(o[1])}</option>`).join(""); }
 function stepRow(st, i){
   const types = [["keys","Keys"],["text","Type text"],["delay","Wait (ms)"],["mouse","Mouse click"],["run","Open"]];
   let val;
@@ -1156,27 +1251,72 @@ function stepRow(st, i){
 }
 function defaultStep(type){ return {type, value: type==="delay"?"100": type==="mouse"?"Left":""}; }
 function rerenderEditor(){ collectFields(); const sc = $("#insp .insp-body")?.scrollTop||0; renderInsp(false); const b=$("#insp .insp-body"); if(b) b.scrollTop=sc; }
+
+// switch the editor to another action, keeping what can be kept
+function setAction(id){
+  collectFields();
+  const a = ACTIONS.find(x=>x.id===id), m = ed.m, prev = m.steps[0];
+  if (!a) return;
+  m.kind = a.kind;
+  if (a.v) m.steps = [{type:a.kind, value:a.v}];
+  else if (a.kind==="keys") m.steps = [{type:"keys", value: prev && prev.type==="keys" && !ACTIONS.some(x=>x.v && normCombo(x.v)===normCombo(prev.value)) ? prev.value : ""}];
+  else if (a.kind==="text") m.steps = [{type:"text", value: prev && prev.type==="text" ? prev.value : ""}];
+  else if (a.kind==="run") m.steps = [prev && prev.type==="run" ? prev : {type:"run", value:"", args:""}];
+  else if (a.kind==="macro") m.steps = m.steps.length && m.steps[0].value ? m.steps.map(s=>({...s})) : [defaultStep("keys")];
+  else if (a.kind==="disable") m.steps = [];
+  if (a.kind!=="keys" && a.kind!=="mouse") m.mode = "tap";
+  renderInsp(false);
+  if (id==="custom") setTimeout(()=>$("#comboIn")?.focus(), 30);
+  if (id==="text") setTimeout(()=>$("#textIn")?.focus(), 30);
+  if (id==="run") setTimeout(()=>$("#runIn")?.focus(), 30);
+}
+// searchable, grouped action list
+function openActionMenu(anchor){
+  const curA = actionOf(ed.m);
+  const items = GROUPS.map(g=>{
+    const list = ACTIONS.filter(a=>a.g===g);
+    return `<div class="mgrp"><div class="mh">${t(g)}</div>${list.map(a=>`<button class="mi ${curA&&curA.id===a.id?"cur":""}" data-mi="${a.id}" data-s="${esc((t(a.name)+" "+a.name+" "+(a.v||"")+" "+t(g)).toLowerCase())}">${ic(a.ic)}<span class="tx"><b>${esc(t(a.name))}</b></span>${a.v && a.kind==="keys" && !isMediaKey(a.v) ? `<span class="sc">${esc(a.v)}</span>` : a.hint && a.g==="Advanced" ? `<span class="sc">${esc(t(a.hint))}</span>` : ""}</button>`).join("")}</div>`;
+  }).join("");
+  const m = openMenu(anchor, `<div class="msearch">${ic("search","s14")}<input id="actSearch" placeholder="${esc(t("Search actions"))}" autocomplete="off"></div><div class="mlist" style="max-height:min(420px, 60vh)">${items}<div class="mempty hide" id="actNone">${t("No actions match.")}</div></div>`, id=>setAction(id));
+  m.style.width = Math.max(300, anchor.getBoundingClientRect().width) + "px";
+  const r = anchor.getBoundingClientRect(), h = m.offsetHeight;
+  if (r.bottom + 4 + h > innerHeight - 8) m.style.top = Math.max(8, innerHeight - h - 8) + "px";
+  const s = m.querySelector("#actSearch");
+  const vis = () => [...m.querySelectorAll(".mi")].filter(b=>!b.classList.contains("hide"));
+  let kb = -1;
+  const mark = () => { const v = vis(); m.querySelectorAll(".mi.kb").forEach(b=>b.classList.remove("kb")); if (v[kb]){ v[kb].classList.add("kb"); v[kb].scrollIntoView({block:"nearest"}); } };
+  s.oninput = ()=>{
+    const q = s.value.trim().toLowerCase();
+    m.querySelectorAll(".mi").forEach(b=>b.classList.toggle("hide", !!q && !b.dataset.s.includes(q)));
+    m.querySelectorAll(".mgrp").forEach(g=>g.classList.toggle("hide", !g.querySelector(".mi:not(.hide)")));
+    $("#actNone").classList.toggle("hide", vis().length>0);
+    kb = q ? 0 : -1; mark();
+  };
+  s.onkeydown = e=>{
+    const v = vis();
+    if (e.key==="ArrowDown"){ e.preventDefault(); kb = Math.min(v.length-1, kb+1); mark(); }
+    else if (e.key==="ArrowUp"){ e.preventDefault(); kb = Math.max(0, kb-1); mark(); }
+    else if (e.key==="Enter"){ e.preventDefault(); const b = v[Math.max(0,kb)]; if (b){ closeMenu(); setAction(b.dataset.mi); } }
+  };
+  setTimeout(()=>s.focus(), 20);
+}
+async function pickRunApp(anchor){
+  const m = openMenu(anchor, `<div class="mh">${t("Open on your taskbar")}</div><div class="mlist"><div class="mempty">${t("Loading…")}</div></div>`, path=>{ if (path){ $("#runIn").value = path; onFieldInput(); } });
+  m.style.width = "320px";
+  const apps = (await api("apps").catch(()=>[])).filter(a=>a.path);
+  if (!menuOpen) return;
+  m.querySelector(".mlist").innerHTML = apps.map(a=>`<button class="mi" data-mi="${esc(a.path)}">${appIcon(a.exe,a.exe,24)}<span class="tx"><b>${esc(a.title && a.title.toLowerCase()!==a.exe ? a.title : niceName(a.exe))}</b><small>${esc(a.exe)}</small></span></button>`).join("")
+    || `<div class="mempty">${t("No windows found.")} ${t("Open the app first, then come back here.")}</div>`;
+}
 function wireEditor(){
   const body = $("#insp");
-  body.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{
-    collectFields();
-    const k = b.dataset.kind, m = ed.m;
-    if (k===m.kind) return;
-    m.kind = k;
-    if (k==="macro") { if(!m.steps.length || !m.steps[0].value) m.steps=[defaultStep("keys")]; }
-    else if (k==="disable") m.steps=[];
-    else { m.steps=[m.steps[0]&&m.steps[0].type===k?m.steps[0]:defaultStep(k)]; }
-    if (k!=="keys" && k!=="mouse") m.mode="tap";
-    renderInsp(false);
-  });
-  body.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ collectFields(); ed.m.mode=b.dataset.mode; rerenderEditor(); });
-  body.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{ $("#comboIn").value=b.dataset.quick; onFieldInput(); });
+  const adv = $("#adv"); if (adv) adv.ontoggle = ()=>{ ed.adv = adv.open; };
   body.querySelectorAll("[data-addstep]").forEach(b=>b.onclick=()=>{ collectFields(); ed.m.steps.push(defaultStep(b.dataset.addstep)); rerenderEditor(); });
   body.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ collectFields(); ed.m.steps.splice(+b.dataset.del,1); rerenderEditor(); });
   body.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{ collectFields(); const i=+b.dataset.up; if(i>0){const s=ed.m.steps;[s[i-1],s[i]]=[s[i],s[i-1]];} rerenderEditor(); });
   body.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>{ collectFields(); const i=+b.dataset.down, s=ed.m.steps; if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];} rerenderEditor(); });
   body.querySelectorAll("[data-st]").forEach(el=>el.onchange=()=>{ collectFields(); ed.m.steps[+el.dataset.st]=defaultStep(el.value); rerenderEditor(); });
-  body.querySelectorAll("input,textarea,select").forEach(el=>el.addEventListener("input", onFieldInput));
+  body.querySelectorAll("input,textarea,select").forEach(el=>{ el.addEventListener("input", onFieldInput); el.addEventListener("change", onFieldInput); });
   const rec = $("#recBtn");
   if (rec) rec.onclick = ()=>{
     if (learning){ stopLearn(); return; }
@@ -1189,9 +1329,11 @@ function wireEditor(){
     lb.innerHTML = ic("x","s14")+t("Cancel"); lb.classList.add("rec","on");
     startLearn("trigger", res=>{ if (!res){ rerenderEditor(); return; } collectFields(); useTrigger(res); });
   };
+  const rn = $("#renameBtn");
+  if (rn) rn.onclick = async ()=>{ collectFields(); const n = await promptText(t("Rename this button"), t("Name"), ed.m.label || ""); if (n){ ed.m.label = n; rerenderEditor(); } };
   $("#edSave").onclick = saveEditor;
-  $("#edTest").onclick = testEditor;
-  if ($("#edReset")) $("#edReset").onclick = resetEditor;
+  if ($("#edTest")) $("#edTest").onclick = testEditor;
+  if ($("#edReset")) $("#edReset").onclick = ()=>resetTrigger(ed.trigger);
 }
 function onFieldInput(){
   collectFields();
@@ -1199,14 +1341,12 @@ function onFieldInput(){
   updateDirty();
 }
 function updateDirty(){
-  const d = isDirty();
-  $("#dirtyMark")?.classList.toggle("show", d);
-  const s = $("#edSave"); if (s) s.disabled = !d && ed.existing;
+  const s = $("#edSave"); if (s) s.disabled = !(isDirty() && ed.m.kind);
 }
 function useTrigger(res){
   const existing = findMap(prof(), res);
   if (res!==ed.trigger && (existing || isStd(res))){
-    toast(isStd(res) ? t("That's the {0} button — opening it", trigInfo(res).name) : t("That button is already set up — opening it"));
+    toast(isStd(res) ? t("That's the {0} — opening it", trigName(res)) : t("That button is already set up — opening it"));
     sel = res; buildEd(res); render(); renderInsp(true); pulse(res); return;
   }
   ed.trigger = res; ed.detected = true;
@@ -1215,19 +1355,20 @@ function useTrigger(res){
 function collectFields(){
   if (!ed) return;
   const m = ed.m, s = m.steps;
-  const v = id => { const el=$(id); return el?el.value:null; };
-  if (v("#labelIn")!==null) m.label = v("#labelIn").trim();
-  if (m.kind==="keys" && v("#comboIn")!==null) s[0]={type:"keys",value:v("#comboIn").trim()};
-  if (m.kind==="text" && v("#textIn")!==null) s[0]={type:"text",value:v("#textIn")};
-  if (m.kind==="mouse" && v("#mouseIn")!==null) s[0]={type:"mouse",value:v("#mouseIn")};
-  if (m.kind==="run" && v("#runIn")!==null) s[0]={type:"run",value:v("#runIn").trim().replace(/^"(.*)"$/,"$1"),args:v("#argsIn")||""};
-  if (m.kind==="macro") document.querySelectorAll("#insp [data-sv]").forEach(el=>{ const i=+el.dataset.sv; if(s[i]) s[i].value=el.value; });
-  const man = $("#trigManual");
+  const el = id => $(id);
+  if (m.kind==="keys" && el("#comboIn")) s[0]={type:"keys",value:el("#comboIn").value.trim()};
+  if (m.kind==="text" && el("#textIn")) s[0]={type:"text",value:el("#textIn").value};
+  if (m.kind==="run" && el("#runIn")) s[0]={type:"run",value:el("#runIn").value.trim().replace(/^"(.*)"$/,"$1"),args:el("#argsIn") ? el("#argsIn").value : (s[0]&&s[0].args)||""};
+  if (m.kind==="macro") document.querySelectorAll("#insp [data-sv]").forEach(x=>{ const i=+x.dataset.sv; if(s[i]) s[i].value=x.value; });
+  if (el("#holdSw")) m.mode = el("#holdSw").checked ? "hold" : "tap";
+  if (el("#enSw")) m.enabled = el("#enSw").checked;
+  const man = el("#trigManual");
   if (man){ const x = man.value.trim(); ed.trigger = x ? (isStd(x)?x:"Key:"+x.replace(/^Key:/,"")) : ""; }
 }
 function validate(){
   const m = ed.m;
   if (!ed.trigger) return "Learn or type which button first.";
+  if (!m.kind) return "Choose what the button should do.";
   const s = m.steps;
   if (m.kind==="keys" && !s[0]?.value) return "Type or record the keys to send.";
   if (m.kind==="text" && !s[0]?.value) return "Type the text to send.";
@@ -1242,69 +1383,120 @@ function saveEditor(){
   m.trigger = ed.trigger;
   delete m.slot;
   if (m.kind==="macro") m.steps = m.steps.filter(s=>s.type==="delay"||String(s.value).trim()!=="");
-  // learned button renamed to a different input: drop the old entry
-  if (before && before!=="@detect" && before!==m.trigger) p.mappings = p.mappings.filter(x=>x.trigger!==before);
+  // learned button changed to a different input: drop the old entry
+  if (before && before!==m.trigger) p.mappings = p.mappings.filter(x=>x.trigger!==before);
   const i = p.mappings.findIndex(x=>x.trigger===m.trigger);
   if (i>=0) p.mappings[i]=JSON.parse(JSON.stringify(m)); else p.mappings.push(JSON.parse(JSON.stringify(m)));
-  sel = m.trigger; buildEd(sel);
+  const adv = ed.adv;
+  sel = m.trigger; buildEd(sel); ed.adv = adv;
   render(); renderInsp(false); save(t("Saved"));
 }
-function resetEditor(){
-  const p = prof(); p.mappings = p.mappings.filter(x=>x.trigger!==ed.trigger);
-  const tr = ed.trigger;
-  if (profileTriggers(p).includes(tr)){ sel = tr; buildEd(tr); } else { sel = null; ed = null; }
+function resetTrigger(tr){
+  const p = prof(); p.mappings = p.mappings.filter(x=>x.trigger!==tr);
+  if (sel===tr){ if (profileTriggers(p).includes(tr)) buildEd(tr); else { sel = null; ed = null; } }
   render(); renderInsp(true); save(t("Back to default"));
 }
 async function testEditor(){
   collectFields(); const err = validate(); if (err && !err.startsWith("Learn")){ toast(t(err), true); return; }
   await api("test", ed.m); toast(t("Running in 2 seconds — switch to another window!"));
 }
-
-/* ---------- detection ---------- */
-let detectState = "listening";
-function detectHTML(){
-  const none = detectState==="none";
-  return `<div class="insp-head" style="border:none"><div class="eyebrow">${t("Detect button")}<span class="sp"></span>
-      <button class="btn ghost sm icon insp-close" data-act="cancelDetect" title="${esc(t("Close"))}">${ic("x","s14")}</button></div></div>
-    <div class="listen ${none?"none":""}">
-      <div class="rings"><i></i><i></i><i></i><div class="core">${ic("mouse","s20")}</div></div>
-      <h3>${none?t("Nothing detected"):t("Listening…")}</h3>
-      <p>${none?t("No button was pressed in time."):t("Press the button on your mouse now.")}</p>
-      ${none?"":`<p class="dim" style="font-size:12px">${t("Any mouse button works, or a side button that sends a key combo. Left click is never captured. Esc cancels.")}</p>`}
-      <div class="row2" style="margin-top:8px">${none?`<button class="btn primary" data-act="detect">${ic("reset","s14")}${t("Try again")}</button>`:""}<button class="btn" data-act="cancelDetect">${t("Cancel")}</button></div>
-      <div class="manual"><label for="manualTrig">${t("…or type the key combo it sends")}</label><div class="row2"><input id="manualTrig" placeholder="${esc(t("e.g. Ctrl+Alt+F1"))}"><button class="btn" id="manualUse">${t("Use")}</button></div></div>
-    </div>`;
+// drag the editor's left edge to make it wider or narrower
+function wireGrip(){
+  const g = $("#grip"); if (!g) return;
+  g.onpointerdown = e=>{
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    const shell = $("#shell"); shell.classList.add("resizing");
+    const move = ev=>{ const w = Math.max(300, Math.min(440, innerWidth - ev.clientX)); shell.style.setProperty("--insp-w", w+"px"); ui().inspW = w; };
+    const up = ()=>{ g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); shell.classList.remove("resizing"); save(); };
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up);
+  };
+  g.ondblclick = ()=>{ delete ui().inspW; $("#shell").style.removeProperty("--insp-w"); save(); };
 }
-function wireDetect(){
+
+/* ---------- Detect button: a focused dialog ---------- */
+let det = null;   // {step:"listen"|"none"|"mouse"|"key"|"known", res}
+function suggestName(){
+  const used = new Set(state.config.profiles.flatMap(p=>p.mappings.map(m=>m.label)).filter(Boolean));
+  for (let n=1;;n++){ const s = t("Side button {0}", n); if (!used.has(s)) return s; }
+}
+function detectBody(){
+  const d = det, help = `<details class="help"><summary>${ic("chevR","s14 chev")}${t("Can't detect your button?")}</summary><div class="hb">
+      <p>${t("Some mice (Razer, Logitech and others) make side buttons send a key combination instead of a mouse button. MouseForge can use that combination.")}</p>
+      <p><b>${t("Razer side buttons")}:</b> ${t("Open Razer Synapse → your mouse → Customize. Set each side button to a <i>Keyboard function</i> using a combo you never type, like Ctrl+Alt+F1, Ctrl+Alt+F2… Then here, click <b>Detect button</b> and press it. Make sure Synapse has no other action on that button.")}</p>
+      <div class="fld"><label for="manualTrig">${t("…or type the key combo it sends")}</label><div class="row2"><input id="manualTrig" placeholder="${esc(t("e.g. Ctrl+Alt+F1"))}"><button class="btn" id="manualUse">${t("Use")}</button></div></div>
+    </div></details>`;
+  if (d.step==="listen") return `<div class="detect"><div class="rings"><i></i><i></i><i></i><div class="core">${ic("mouse","s20")}</div></div>
+      <h3>${t("Press the mouse button you want to customize.")}</h3><p>${t("Listening… Left click is never captured, so you can still use the mouse.")}</p>${help}</div>`;
+  if (d.step==="none") return `<div class="detect"><div class="rings idle"><div class="core">${ic("mouse","s20")}</div></div>
+      <h3>${t("Nothing was pressed")}</h3><p>${t("No button was pressed in time.")}</p>${help}</div>`;
+  if (d.step==="mouse") return `<div class="detect"><div class="rings ok"><div class="core">${ic("check","s20")}</div></div>
+      <h3>${t("Button detected!")}</h3><p>${t("That's your <b>{0}</b>.", esc(trigName(d.res)))}</p></div>`;
+  if (d.step==="known") return `<div class="detect"><div class="rings ok"><div class="core">${ic("check","s20")}</div></div>
+      <h3>${t("This button is already set up")}</h3><p>${t("It's called <b>{0}</b>.", esc(trigName(d.res)))}</p><div class="big">${keycaps(d.res.replace(/^Key:/,""))}</div></div>`;
+  // key combination
+  return `<div class="detect"><div class="rings ok"><div class="core">${ic("keyboard","s20")}</div></div>
+      <h3>${t("Key combination detected")}</h3><div class="big">${keycaps(d.res.replace(/^Key:/,""))}</div>
+      <p>${t("This button sends a keyboard shortcut instead of a mouse click. That's normal when your mouse software (like Razer Synapse) sets it up — MouseForge will react to this combination.")}</p>
+      ${isPlainKey(d.res)?`<div class="note">${ic("alert","s14")}<span>${t("This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.")}</span></div>`:""}
+      <div class="fld"><label for="detName">${t("Give this button a name")}</label><input id="detName" value="${esc(d.name)}"></div></div>`;
+}
+function renderDetect(){
+  const d = det, dlg = $("#dlg");
+  const primary = {none:[t("Try again"),"retry"], mouse:[t("Choose what it does"),"go"], known:[t("Open it"),"go"], key:[t("Continue"),"go"]}[d.step];
+  dlg.className = "dlg";
+  dlg.innerHTML = `<div class="dlg-h"><h3>${t("Detect button")}</h3><button class="btn ghost sm icon" data-det="close" title="${esc(t("Close"))}">${ic("x","s14")}</button></div>
+    <div class="dlg-b">${detectBody()}</div>
+    <div class="dlg-f"><span class="sp"></span><button class="btn" data-det="close">${t("Cancel")}</button>${primary?`<button class="btn primary" data-det="${primary[1]}">${primary[0]}</button>`:""}</div>`;
+  dlg.querySelectorAll("[data-det]").forEach(b=>b.onclick=()=>{
+    const a = b.dataset.det;
+    if (a==="close") closeDetect();
+    if (a==="retry") listenDetect();
+    if (a==="go") finishDetect();
+  });
   const go = ()=>{ const v = $("#manualTrig").value.trim(); if (v) onDetected(isStd(v)?v:"Key:"+v.replace(/^Key:/,"")); };
-  $("#manualUse").onclick = go;
-  $("#manualTrig").onkeydown = e=>{ if (e.key==="Enter") go(); };
-  $("#manualTrig").onfocus = cancelLearning;
+  if ($("#manualUse")){ $("#manualUse").onclick = go; $("#manualTrig").onkeydown = e=>{ if (e.key==="Enter") go(); }; }
+  const n = $("#detName"); if (n){ n.oninput = ()=>{ d.name = n.value; }; n.onkeydown = e=>{ if (e.key==="Enter") finishDetect(); }; setTimeout(()=>{ n.focus(); n.select(); }, 40); }
+  else setTimeout(()=>dlg.querySelector(".dlg-f .btn.primary")?.focus(), 40);
 }
 async function startDetect(){
-  if (sel!=="@detect" && !await guardDirty()) return;
-  sel = "@detect"; ed = null; detectState = "listening";
-  renderViz(); renderTable(); renderInsp(true); openDrawer();
+  if (!await guardDirty()) return;
+  closeMenu(); hideTip();
+  det = {step:"listen"};
+  $("#dlgOv").classList.add("show");
+  dlgResolve = ()=>closeDetect();
+  listenDetect();
+}
+function listenDetect(){
+  det.step = "listen"; renderDetect();
   startLearn("trigger", res=>{
-    if (sel!=="@detect") return;
-    if (!res){ detectState="none"; renderInsp(false); return; }
+    if (!det) return;
+    if (!res){ det.step = "none"; renderDetect(); return; }
     onDetected(res);
   });
-  if (MOCK) setTimeout(()=>{ if (sel==="@detect" && learning){ stopLearn(true); onDetected("Key:Ctrl+Alt+F2"); } }, 1800);
+  if (MOCK) setTimeout(()=>{ if (det && det.step==="listen" && learning){ stopLearn(true); onDetected(QS.get("detect")||"Key:Ctrl+Alt+F2"); } }, 1500);
 }
 function onDetected(res){
   cancelLearning();
-  const existing = findMap(prof(), res);
-  if (isStd(res) || existing){
-    toast(isStd(res) ? t("That's the {0} button — opening it", trigInfo(res).name) : t("That button is already set up — opening it"));
-    sel = res; buildEd(res);
-  } else {
-    sel = res; buildEd(res); ed.detected = true;
-  }
-  renderViz(); renderTable(); renderInsp(true); pulse(res);
-  if (ed && ed.detected) setTimeout(()=>$("#labelIn")?.focus(), 60);
+  if (!det) return;
+  det.res = res;
+  if (isStd(res)) det.step = "mouse";
+  else if (findMap(prof(), res) || (cur>0 && findMap(state.config.profiles[0], res))) det.step = "known";
+  else { det.step = "key"; det.name = suggestName(); }
+  renderDetect(); pulse(res);
 }
-function cancelDetect(){ stopLearn(); clearSel(); }
+function finishDetect(){
+  const d = det; if (!d || !d.res) return;
+  closeDetect();
+  sel = d.res; buildEd(d.res);
+  if (d.step==="key"){ ed.m.label = (d.name||"").trim() || suggestName(); ed.detected = true; }
+  render(); renderInsp(true); openDrawer(); pulse(d.res);
+  // step 4: what should this button do?
+  if (!ed.existing) setTimeout(()=>{ const b = $("#actBtn"); if (b) openActionMenu(b); }, 120);
+}
+function closeDetect(){
+  cancelLearning(); det = null; dlgResolve = null;
+  $("#dlgOv").classList.remove("show");
+}
 
 /* ---------- learn (polling the app) ---------- */
 let learning = null;
@@ -1334,7 +1526,7 @@ function stopLearn(silent){
 let menuOpen = null;
 function openMenu(anchor, html, onClick){
   const m = $("#menu");
-  m.innerHTML = html; m.classList.add("show");
+  m.innerHTML = html; m.style.width = ""; m.classList.add("show");
   const r = anchor.getBoundingClientRect ? anchor.getBoundingClientRect() : {left:anchor.x, right:anchor.x, top:anchor.y, bottom:anchor.y};
   const w = m.offsetWidth, h = m.offsetHeight;
   let x = r.left, y = r.bottom + 4;
@@ -1354,7 +1546,7 @@ function dialog({title, body="", ok=t("OK"), cancel=t("Cancel"), danger=false, w
   d.className = "dlg" + (wide?" wide":"");
   d.innerHTML = `<div class="dlg-h"><h3>${title}</h3><button class="btn ghost sm icon" data-dlg="cancel" title="${esc(t("Close"))}">${ic("x","s14")}</button></div>
     <div class="dlg-b">${body}</div>
-    <div class="dlg-f">${noCancel?"":`<span class="sp"></span><button class="btn" data-dlg="cancel">${cancel}</button>`}<button class="btn ${danger?"danger":"primary"}" data-dlg="ok" style="${danger?"background:var(--error);color:#fff;border-color:transparent":""}">${ok}</button></div>`;
+    <div class="dlg-f"><span class="sp"></span>${noCancel?"":`<button class="btn" data-dlg="cancel">${cancel}</button>`}<button class="btn ${danger?"danger":"primary"}" data-dlg="ok" style="${danger?"background:var(--error);color:#fff;border-color:transparent":""}">${ok}</button></div>`;
   $("#dlgOv").classList.add("show");
   return new Promise(res=>{
     dlgResolve = v=>{ dlgResolve=null; $("#dlgOv").classList.remove("show"); res(v); };
@@ -1371,6 +1563,17 @@ async function promptText(title, label, value){
     onOpen:d=>{ const i=d.querySelector("#dlgIn"); i.onkeydown=e=>{ if(e.key==="Enter") dlgOk(); }; setTimeout(()=>i.select(),40); }});
 }
 
+/* ---------- first launch ---------- */
+function showWelcome(){
+  const step = (n, title, sub) => `<div class="wl"><span class="n">${n}</span><div><b>${title}</b><small>${sub}</small></div></div>`;
+  dialog({title:t("Welcome to MouseForge"), noCancel:true, ok:t("Get started"),
+    body:`<div class="welcome"><p>${t("Make any mouse button do what you want — copy, paste, volume, shortcuts and more. It takes three steps:")}</p>
+      ${step(1, t("Choose an app"), t("Or use Default, which works in every app."))}
+      ${step(2, t("Click a mouse button"), t("On the picture, in the list, or press it with Detect button."))}
+      ${step(3, t("Choose what it does"), t("Pick an action and click Apply changes."))}</div>`
+  }).then(()=>{ if (!ui().onboarded){ ui().onboarded = true; save(); } });
+}
+
 /* =====================================================================
    Profiles
    ===================================================================== */
@@ -1379,15 +1582,15 @@ async function selectProfile(i){
   if (!await guardDirty()) return;
   cancelLearning();
   cur = i;
-  if (sel==="@detect" || (sel && !profileTriggers(prof()).includes(sel))){ sel=null; ed=null; }
+  if (sel && !profileTriggers(prof()).includes(sel)){ sel=null; ed=null; }
   else if (sel) buildEd(sel);
   render(); renderInsp(true);
-  document.querySelector("#work").classList.remove("fade-in"); void document.body.offsetWidth; document.querySelector("#work").classList.add("fade-in");
-  document.querySelector("#phead").classList.remove("fade-in"); void document.body.offsetWidth; document.querySelector("#phead").classList.add("fade-in");
+  for (const id of ["#work","#phead"]){ const el=$(id); el.classList.remove("fade-in"); void el.offsetWidth; el.classList.add("fade-in"); }
 }
 function profileMenu(anchor, i){
   const p = state.config.profiles[i];
   let h = "";
+  if (i>0) h += mi("addprog","plus",t("Add program…"));
   if (i>0) h += mi("rename","pencil",t("Rename"));
   h += mi("dup","copy",t("Duplicate"));
   if (i>0) h += mi("toggle","power", p.enabled?t("Turn off"):t("Turn on"));
@@ -1397,19 +1600,20 @@ function profileMenu(anchor, i){
 }
 async function profileAction(act, i){
   const c = state.config, p = c.profiles[i];
+  if (act==="addprog"){ if (i!==cur) await selectProfile(i); if (cur===i) openAppPicker(true); }
   if (act==="rename"){ const n = await promptText(t("Rename profile"), t("Profile name"), p.name); if (n){ p.name=n; render(); save(t("Renamed")); } }
   if (act==="dup"){
     if (!await guardDirty()) return;
     const copy = JSON.parse(JSON.stringify(p));
     copy.id = "p"+Date.now(); copy.name = t("{0} copy", profName(p,i)); copy.apps = []; copy.enabled = true;
     const at = c.profiles.length; c.profiles.push(copy);
-    cur = at; if (sel && sel!=="@detect" && profileTriggers(copy).includes(sel)) buildEd(sel); else { sel=null; ed=null; }
+    cur = at; if (sel && profileTriggers(copy).includes(sel)) buildEd(sel); else { sel=null; ed=null; }
     render(); renderInsp(true); save(t("Profile duplicated"));
   }
   if (act==="toggle"){ p.enabled = !p.enabled; render(); save(p.enabled?t("Profile on"):t("Profile off")); }
   if (act==="reset"){
     if (await dialog({title:t("Reset all buttons in “{0}”?", esc(profName(p,i))), body:`<p>${t("Every button goes back to its default. This can't be undone.")}</p>`, ok:t("Reset"), danger:true})){
-      p.mappings = []; if (i===cur){ if (sel && sel!=="@detect" && profileTriggers(p).includes(sel)) buildEd(sel); else { sel=null; ed=null; } }
+      p.mappings = []; if (i===cur){ if (sel && profileTriggers(p).includes(sel)) buildEd(sel); else { sel=null; ed=null; } }
       render(); renderInsp(false); save(t("Profile reset"));
     }
   }
@@ -1421,7 +1625,7 @@ async function profileAction(act, i){
   }
 }
 
-/* ---------- "Add app" — programs open on the taskbar ---------- */
+/* ---------- "Add application" — programs open on the taskbar ---------- */
 function profileOfExe(exe){ return state.config.profiles.findIndex((p,i)=>i>0 && p.apps.some(a=>a.trim().toLowerCase()===exe)); }
 function niceName(exe){ const b=exe.replace(/\.exe$/i,""); return b.charAt(0).toUpperCase()+b.slice(1); }
 async function openAddAppMenu(anchor){
@@ -1435,7 +1639,7 @@ async function openAddAppMenu(anchor){
   const items = apps.map(a=>{
     const have = profileOfExe(a.exe);
     const title = a.title && a.title.toLowerCase()!==a.exe ? a.title : niceName(a.exe);
-    return `<button class="mi" data-mi="${esc(a.exe)}">${appIcon(a.exe, a.exe, 28)}<span class="tx"><b>${esc(title)}</b><small>${esc(a.exe)}</small></span>${have>0?`<span class="pill">${t("Already added")}</span>`:""}</button>`;
+    return `<button class="mi" data-mi="${esc(a.exe)}">${appIcon(a.exe, a.exe, 28)}<span class="tx"><b>${esc(title)}</b><small>${esc(a.exe)}</small></span>${have>0?`<span class="sc">${t("Already added")}</span>`:""}</button>`;
   }).join("");
   m.querySelector(".mlist").innerHTML = items || `<div class="mempty">${t("No windows found.")} ${t("Open the app first, then come back here.")}</div>`;
   m.insertAdjacentHTML("beforeend", `<div class="msep"></div><button class="mi" data-mi="other">${ic("pencil")}<span>${t("Other program (type its name)…")}</span></button>`);
@@ -1447,7 +1651,7 @@ async function addAppFromMenu(exe){
   if (have > 0){ selectProfile(have); return; }
   if (!await guardDirty()) return;
   state.config.profiles.push({id:"p"+Date.now(), name:niceName(exe), apps:[exe], enabled:true, mappings:[]});
-  cur = state.config.profiles.length-1; if (sel==="@detect" || (sel && !isStd(sel))){ sel=null; ed=null; } else if (sel) buildEd(sel);
+  cur = state.config.profiles.length-1; if (sel && !isStd(sel)){ sel=null; ed=null; } else if (sel) buildEd(sel);
   render(); renderInsp(true); save(t("App added"));
 }
 async function openAppPicker(addToCurrent, preselect){
@@ -1484,7 +1688,7 @@ async function openAppPicker(addToCurrent, preselect){
   }
   if (!await guardDirty()) return;
   state.config.profiles.push({id:"p"+Date.now(), name: v.name || niceName(v.apps[0]), apps:[...new Set(v.apps)], enabled:true, mappings:[]});
-  cur = state.config.profiles.length-1; if (sel==="@detect" || (sel && !isStd(sel))){ sel=null; ed=null; } else if (sel) buildEd(sel);
+  cur = state.config.profiles.length-1; if (sel && !isStd(sel)){ sel=null; ed=null; } else if (sel) buildEd(sel);
   render(); renderInsp(true); save(t("Profile created"));
 }
 
@@ -1492,14 +1696,14 @@ async function openAppPicker(addToCurrent, preselect){
    Which app is in use
    ===================================================================== */
 function followOn(){ return state.config.followActive !== false; }
-function busy(){ return !!$(".dlg-ov.show") || !!menuOpen || sel==="@detect" || isDirty(); }
+function busy(){ return !!$(".dlg-ov.show") || !!menuOpen || isDirty(); }
 async function pollActive(){
   if (document.hidden) return;
   try{
     const a = await api("active");
     const changed = a.exe!==active.exe || a.profile!==active.profile;
     active = a;
-    if (changed){ renderSide(); renderStrips(); renderHead(); }
+    if (changed){ renderSide(); renderTop(); renderHead(); }
   }catch(e){}
 }
 function jumpToActive(){
@@ -1517,37 +1721,40 @@ function openSettings(){
   const row = (title, desc, ctl) => `<div class="set-row"><div class="tx"><b>${title}</b>${desc?`<small>${desc}</small>`:""}</div>${ctl||""}</div>`;
   const sw = (id, on) => `<label class="sw"><input type="checkbox" id="${id}" ${on?"checked":""}><span></span></label>`;
   const body = `
-    <div class="set-sec"><h4>${t("Appearance")}</h4>
-      ${row(t("Theme"), "", `<div class="seg">${[["dark","moon","Dark"],["light","sun","Light"],["system","monitor","System"]].map(([k,i,l])=>`<button data-theme-set="${k}" class="${theme===k?"sel":""}">${ic(i,"s14")}${t(l)}</button>`).join("")}</div>`)}
-      ${row(t("Accent color"), esc(t((ACCENTS.find(a=>a.k===acc)||ACCENTS[0]).name)), `<div class="swatches">${ACCENTS.map(a=>`<button class="swatch ${acc===a.k?"sel":""}" data-accent="${a.k}" style="--c:${a[eff]}" title="${esc(t(a.name))}" aria-label="${esc(t(a.name))}"></button>`).join("")}</div>`)}
-      ${row(t("Compact sidebar"), t("Shows only icons in the left menu."), sw("colSw", !!ui().collapsed))}
-    </div>
     <div class="set-sec"><h4>${t("General")}</h4>
       ${row(t("Language"), "", `<div class="seg"><button data-lang="en" class="${lang()==="en"?"sel":""}">English</button><button data-lang="pt" class="${lang()==="pt"?"sel":""}">Português</button></div>`)}
       ${row(t("Start with Windows"), t("Runs quietly in the system tray when you sign in."), sw("startSw", state.startup))}
       ${row(t("Follow the app you're using"), t("When you open this window, it jumps to the profile of the app you were just using."), sw("followSw", followOn()))}
       ${row(t("Check for updates"), t("When a new version comes out, MouseForge asks if you want to update. If you say yes, it downloads it from GitHub and restarts by itself."), sw("updSw", state.config.updateCheck!==false))}
     </div>
+    <div class="set-sec"><h4>${t("Appearance")}</h4>
+      ${row(t("Theme"), "", `<div class="seg">${[["dark","moon","Dark"],["light","sun","Light"],["system","monitor","System"]].map(([k,i,l])=>`<button data-theme-set="${k}" class="${theme===k?"sel":""}">${ic(i,"s14")}${t(l)}</button>`).join("")}</div>`)}
+      ${row(t("Accent color"), esc(t((ACCENTS.find(a=>a.k===acc)||ACCENTS[0]).name)), `<div class="swatches">${ACCENTS.map(a=>`<button class="swatch ${acc===a.k?"sel":""}" data-accent="${a.k}" style="--c:${a[eff]}" title="${esc(t(a.name))}" aria-label="${esc(t(a.name))}"></button>`).join("")}</div>`)}
+      ${row(t("Compact sidebar"), t("Shows only icons in the left menu."), sw("colSw", !!ui().collapsed))}
+    </div>
     <div class="set-sec"><h4>${t("Help")}</h4>
+      ${row(t("Introduction"), t("A quick look at how MouseForge works."), `<button class="btn sm" id="introBtn">${ic("sparkle","s14")}${t("Show")}</button>`)}
       ${row(t("Pause quickly"), t("Right-click the MouseForge icon in the system tray (near the clock) → uncheck “Remapping enabled”. Or press <b>Ctrl+Shift+Alt+P</b> anywhere. Closing this window keeps MouseForge running in the tray."))}
       ${row(t("Razer side buttons"), t("Open Razer Synapse → your mouse → Customize. Set each side button to a <i>Keyboard function</i> using a combo you never type, like Ctrl+Alt+F1, Ctrl+Alt+F2… Then here, click <b>Detect button</b> and press it. Make sure Synapse has no other action on that button."))}
       ${row(t("Doesn't work in some programs?"), t("Windows blocks remapping inside programs that run “as administrator”. Fix: right-click MouseForge.exe → Run as administrator."))}
-      ${row(t("Keyboard shortcuts"), t("<b>Ctrl+F</b> search apps · <b>Ctrl+S</b> save the button · <b>Esc</b> close or cancel"))}
+      ${row(t("Keyboard shortcuts"), t("<b>Ctrl+F</b> search apps · <b>Ctrl+S</b> apply changes · <b>Esc</b> close or cancel"))}
       ${row(t("Your settings file"), `%APPDATA%\\MouseForge\\config.json — ${t("copy it to back up or move to another PC.")}`)}
       ${row(t("Project page"), t("Download new versions and share MouseForge with friends."), `<button class="btn sm" id="repoBtn">${ic("external","s14")}${t("Open")}</button>`)}
       ${row(t("Version"), "MouseForge "+esc(state.version))}
     </div>`;
   dialog({title:t("Settings & help"), body, ok:t("Done"), wide:true, noCancel:true, onOpen:d=>{
     const f = d.querySelector(".dlg-f");
-    f.insertAdjacentHTML("afterbegin", `<button class="btn ghost danger" id="quitBtn">${ic("power","s14")}${t("Quit MouseForge")}</button><span class="sp"></span>`);
+    f.insertAdjacentHTML("afterbegin", `<button class="btn ghost danger" id="quitBtn">${ic("power","s14")}${t("Quit MouseForge")}</button>`);
     d.querySelector("#quitBtn").onclick = quitApp;
+    d.querySelector("#introBtn").onclick = ()=>{ dlgCancel(); setTimeout(showWelcome, 50); };
     d.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{ setPref("theme", b.dataset.themeSet); reopenSettings(); });
     d.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{ setPref("accent", b.dataset.accent); reopenSettings(); });
     d.querySelector("#colSw").onchange = e=>{ setPref("collapsed", e.target.checked); renderSide(); };
-    d.querySelector("#updSw").onchange = e=>{ state.config.updateCheck = e.target.checked; save(); if (e.target.checked) checkUpdate(); else { upd=null; renderStrips(); } };
+    d.querySelector("#updSw").onchange = e=>{ state.config.updateCheck = e.target.checked; save(); if (e.target.checked) checkUpdate(); else { upd=null; renderTop(); } };
     d.querySelector("#repoBtn").onclick = ()=>api("open",{url:state.repo});
     d.querySelector("#followSw").onchange = e=>{ state.config.followActive = e.target.checked; save(e.target.checked?t("Will follow the app you're using"):t("Won't follow apps")); };
     d.querySelector("#startSw").onchange = async e=>{ const r = await api("startup",{enabled:e.target.checked}).catch(()=>null); if(r){state.startup=r.startup; toast(r.startup?t("Will start with Windows"):t("Won't start with Windows"));} };
+    setTimeout(()=>d.querySelector('[data-dlg="ok"]').focus(), 40);
   }});
 }
 function reopenSettings(){ const sc = $("#dlg .dlg-b")?.scrollTop||0; openSettings(); setTimeout(()=>{ const b=$("#dlg .dlg-b"); if(b) b.scrollTop=sc; }, 0); }
@@ -1563,13 +1770,13 @@ async function quitApp(){
    ===================================================================== */
 let upd = null, updDismissed = false, updRunning = false;
 async function checkUpdate(){
-  if (MOCK){ upd = {current:"1.6.0", latest:"1.7.0", url:"https://github.com/bisonib/MouseForge/releases/tag/v1.7.0", available:new URLSearchParams(location.search).has("upd")}; renderStrips(); return; }
+  if (MOCK){ upd = {current:"1.7.1", latest:"1.8.0", url:"https://github.com/bisonib/MouseForge/releases", available:QS.has("upd")}; renderTop(); return; }
   try { upd = await api("update"); } catch(e){ upd = null; }
-  renderStrips();
+  renderTop();
 }
 async function runUpdate(){
   const r = await api("update/install",{}).catch(()=>null);
-  if (r && r.ok){ updRunning = true; renderStrips(); toast(t("Downloading the update… MouseForge will restart by itself in a few seconds.")); }
+  if (r && r.ok){ updRunning = true; renderTop(); toast(t("Downloading the update… MouseForge will restart by itself in a few seconds.")); }
   else api("open",{url:upd.url});
 }
 
@@ -1583,73 +1790,76 @@ function setLanguage(l){
   if ($("#dlgOv").classList.contains("show") && $("#dlg #colSw")) reopenSettings();
   save(l==="pt" ? "Idioma: Português" : "Language: English");
 }
+function setMaster(on){ state.config.enabled = on; render(); save(on?t("Remapping on"):t("Remapping paused")); }
 document.addEventListener("click", e=>{
   const tgt = e.target;
   // menu item
   const mItem = tgt.closest("#menu [data-mi]");
   if (mItem){ const cb = menuOpen?.onClick; closeMenu(); cb && cb(mItem.dataset.mi); return; }
   if (menuOpen && !tgt.closest("#menu")) { const same = menuOpen.anchor instanceof Element && menuOpen.anchor.contains(tgt); closeMenu(); if (same) return; }
+  if (tgt.closest("#menu")) return;
   // dialog
   const dl = tgt.closest("[data-dlg]"); if (dl){ dl.dataset.dlg==="ok" ? dlgOk() : dlgCancel(); return; }
-  if (tgt.id==="dlgOv"){ dlgCancel(); return; }
+  if (tgt.id==="dlgOv"){ det ? closeDetect() : dlgCancel(); return; }
   if (tgt.closest("#dlgOv")) { const lg = tgt.closest("[data-lang]"); if (lg) setLanguage(lg.dataset.lang); return; }
   if (tgt.id==="scrim"){ closeDrawer(); return; }
 
   const pm = tgt.closest("[data-pmenu]"); if (pm){ profileMenu(pm, +pm.dataset.pmenu); return; }
-  const lg = tgt.closest("[data-lang]"); if (lg){ setLanguage(lg.dataset.lang); return; }
+  const rmn = tgt.closest("[data-rmenu]"); if (rmn){ rowMenu(rmn, rmn.dataset.rmenu); return; }
   const pr = tgt.closest("[data-prof]"); if (pr){ selectProfile(+pr.dataset.prof); return; }
-  if (tgt.closest("[data-stop]")) return;
   const fl = tgt.closest("[data-filter]"); if (fl){ filter = fl.dataset.filter; renderTable(); return; }
   const rm = tgt.closest("[data-rmapp]"); if (rm){ prof().apps.splice(+rm.dataset.rmapp,1); render(); save(t("App removed")); return; }
-  const trg = tgt.closest("#center [data-t]"); if (trg){ select(trg.dataset.t); return; }
   const a = tgt.closest("[data-act]");
-  if (!a || !a.dataset.act) return;
-  switch(a.dataset.act){
-    case "collapse": setPref("collapsed", !ui().collapsed); renderSide(); break;
-    case "statusClick": if (!$("#shell").classList.contains("collapsed") || tgt.closest(".sw")) break;
-      state.config.enabled = !state.config.enabled; render(); save(state.config.enabled?t("Remapping on"):t("Remapping paused")); break;
-    case "addApp": openAddAppMenu(a); break;
-    case "addProgram": openAppPicker(true); break;
-    case "settings": openSettings(); break;
-    case "resume": state.config.enabled = true; render(); save(t("Remapping on")); break;
-    case "updGo": runUpdate(); break;
-    case "updLater": updDismissed = true; renderStrips(); break;
-    case "mkProf": openAppPicker(false, active.exe); break;
-    case "goActive": selectProfile(active.profile); break;
-    case "detect": startDetect(); break;
-    case "cancelDetect": cancelDetect(); break;
-    case "closeInsp": closeDrawer(); break;
+  if (a && a.dataset.act){
+    switch(a.dataset.act){
+      case "collapse": setPref("collapsed", !ui().collapsed); renderSide(); break;
+      case "masterClick": if (!tgt.closest(".sw")) setMaster(!state.config.enabled); break;
+      case "search": searchOpen = !searchOpen || !!query; if (!searchOpen) query = ""; renderSide(); $("#search")?.focus(); break;
+      case "addApp": openAddAppMenu(a); break;
+      case "addProgram": openAppPicker(true); break;
+      case "settings": openSettings(); break;
+      case "updGo": runUpdate(); break;
+      case "updLater": updDismissed = true; renderTop(); break;
+      case "mkProf": openAppPicker(false, active.exe); break;
+      case "goActive": selectProfile(active.profile); break;
+      case "detect": startDetect(); break;
+      case "actMenu": openActionMenu(a); break;
+      case "pickRun": pickRunApp(a); break;
+      case "closeInsp": closeDrawer(); break;
+      case "hideHint": setPref("hintHidden", true); renderViz(); break;
+    }
+    return;
   }
+  const trg = tgt.closest("#center [data-t]"); if (trg){ hideTip(); select(trg.dataset.t); return; }
 });
 document.addEventListener("contextmenu", e=>{
   const pr = e.target.closest("[data-prof]");
-  if (pr){ e.preventDefault(); profileMenu({x:e.clientX, y:e.clientY}, +pr.dataset.prof); }
+  if (pr){ e.preventDefault(); profileMenu({x:e.clientX, y:e.clientY}, +pr.dataset.prof); return; }
+  const row = e.target.closest(".trow[data-t]");
+  if (row){ e.preventDefault(); rowMenu({x:e.clientX, y:e.clientY}, row.dataset.t); }
 });
 document.addEventListener("change", e=>{
-  const tg = e.target;
-  if (tg.id==="masterSw"){ state.config.enabled = tg.checked; render(); save(tg.checked?t("Remapping on"):t("Remapping paused")); }
-  if (tg.id==="profSw"){ prof().enabled = tg.checked; render(); save(tg.checked?t("Profile on"):t("Profile off")); }
-  if (tg.dataset.toggle){
-    const m = findMap(prof(), tg.dataset.toggle);
-    if (m){ m.enabled = tg.checked; if (ed && ed.trigger===m.trigger){ const o = JSON.parse(ed.orig); o[1].enabled = m.enabled; ed.orig = JSON.stringify(o); ed.m.enabled = m.enabled; }
-      renderViz(); renderTable(); renderSide(); if (ed && ed.trigger===m.trigger) rerenderEditor(); save(); }
-  }
+  if (e.target.id==="masterSw") setMaster(e.target.checked);
 });
 document.addEventListener("input", e=>{ if (e.target.id==="search"){ query = e.target.value; const pos = e.target.selectionStart; renderSide(); const s=$("#search"); s.focus(); s.setSelectionRange(pos,pos); } });
+document.addEventListener("mouseover", e=>{ const h = e.target.closest && e.target.closest(".mview .hs[data-t]"); if (h) showTip(h, e.clientX, e.clientY); });
+document.addEventListener("mousemove", e=>{ if ($("#tip").classList.contains("show")){ const h = e.target.closest && e.target.closest(".mview .hs[data-t]"); if (h) showTip(h, e.clientX, e.clientY); else hideTip(); } });
+document.addEventListener("focusin", e=>{ const h = e.target.closest && e.target.closest(".mview .hs[data-t]"); if (h && h.matches(":focus-visible")){ const r = h.getBoundingClientRect(); showTip(h, r.right, r.top + r.height/2); } });
+document.addEventListener("focusout", e=>{ if (e.target.closest && e.target.closest(".mview")) hideTip(); });
 document.addEventListener("keydown", e=>{
   // Enter/Space on a focused button region of the mouse picture selects it
   if ((e.key==="Enter"||e.key===" ") && e.target.matches && e.target.matches(".mview .hs[data-t]")){ e.preventDefault(); select(e.target.dataset.t); return; }
   if (e.key==="Escape"){
     if (menuOpen){ closeMenu(); return; }
+    if (det){ closeDetect(); return; }
     if ($("#dlgOv").classList.contains("show")){ dlgCancel(); return; }
-    if (learning && sel==="@detect") return; // the app itself cancels on Esc while listening
     if (learning){ stopLearn(); return; }
     if ($("#insp").classList.contains("open")){ closeDrawer(); return; }
-    if (sel==="@detect"){ cancelDetect(); return; }
+    if (searchOpen && document.activeElement && document.activeElement.id==="search"){ searchOpen=false; query=""; renderSide(); return; }
   }
-  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f"){ e.preventDefault(); if (ui().collapsed || innerWidth<1100){ setPref("collapsed", false); renderSide(); } $("#search")?.focus(); }
+  if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f"){ e.preventDefault(); if (ui().collapsed || innerWidth<1100){ setPref("collapsed", false); } searchOpen = true; renderSide(); $("#search")?.focus(); }
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault(); if (ed && $("#edSave") && !$("#edSave").disabled) saveEditor(); }
-  if ((e.key==="Enter" || e.key===" ") && e.target.matches(".trow,[data-pmenu]")){ e.preventDefault(); e.target.click(); }
+  if ((e.key==="Enter" || e.key===" ") && e.target.matches(".trow,[data-pmenu],.master")){ e.preventDefault(); e.target.click(); }
 });
 
 /* =====================================================================
@@ -1663,6 +1873,11 @@ document.addEventListener("keydown", e=>{
   if (followOn() && active.exe && active.profile < state.config.profiles.length) cur = active.profile;
   render(); renderInsp(false);
   checkUpdate();
+  // first launch: a short introduction (existing users with buttons set up never see it)
+  if (!ui().onboarded){
+    if (totalMappings()===0 && state.config.profiles.length<=1) showWelcome();
+    else { ui().onboarded = true; save(); }
+  }
 })();
 </script>
 </body>

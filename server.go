@@ -243,6 +243,7 @@ type appInfo struct {
 	Exe   string `json:"exe"`
 	Title string `json:"title"` // title of one of its windows, to help recognise it
 	Count int    `json:"count"`
+	Path  string `json:"path,omitempty"` // full path of the exe, for "Launch application"
 }
 
 // isTaskbarWindow: roughly the windows that get a button on the taskbar
@@ -308,6 +309,9 @@ func runningApps() []appInfo {
 	out := []appInfo{}
 	for k, v := range set {
 		if !skip[k] {
+			exeCacheMu.Lock()
+			v.Path = exePaths[k]
+			exeCacheMu.Unlock()
 			out = append(out, *v)
 		}
 	}

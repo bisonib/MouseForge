@@ -44,6 +44,14 @@ Key design points:
   `config.ui` (a raw JSON blob only the UI reads). Icons are inline Lucide SVGs (no downloads — the app works offline).
   The mouse picture lights up buttons as they're pressed by polling `api/pressed` (only while the window is focused;
   the hooks record presses with two atomic stores, and only while the UI is asking).
+- UI refinement (Dec 2026, "simple by default, powerful when needed"): the editor is one searchable action picker
+  (`ACTIONS` in `ui/index.html`: Popular / Keyboard / Mouse / More shortcuts / Advanced). Presets like Copy are saved as
+  ordinary `keys`/`mouse` mappings and recognised again by `actionOf()`, so the config format is unchanged. Hold mode,
+  on/off, Test and a learned button's key combo live under "Advanced settings"; "Apply changes" is enabled only when
+  something changed. Detect button is a dialog (listen → detected → name it → action picker opens). First launch shows
+  a short welcome only when there are no mappings at all (`ui.onboarded`); the "Click a mouse button…" hint hides once
+  two buttons are set or when dismissed (`ui.hintHidden`). The editor's width can be dragged (`ui.inspW`).
+  `api/apps` also returns each exe's full `path` (for "Launch application → Choose an open app").
 - The mouse picture (approved design, Dec 2026) is the supplied artwork in `MouseForge-v2/` (originals, overlay SVGs,
   `regions.json`, reference screenshot, `preview.html`). The app uses `assets/mouse-top.png` / `assets/mouse-side.png`, which are
   those PNGs with the baked purple lighting neutralised (the glow is drawn live in the accent colour). The overlay paths are
