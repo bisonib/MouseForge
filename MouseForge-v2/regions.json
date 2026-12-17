@@ -1,0 +1,27 @@
+{
+  "top": {
+    "image": "mouse-top.png",
+    "width": 235,
+    "height": 363,
+    "regions": {
+      "left_click": "M 102 11 Q 47 22 24 55 Q 5 100 35 181 L 98 164 L 99 54 L 102 46 Z",
+      "right_click": "M 126 11 Q 176 26 194 55 Q 211 95 194 185 L 135 166 L 135 52 L 126 45 Z",
+      "middle_click": "M 101 73 H 132 V 99 H 101 Z",
+      "scroll_up": "M 101 53 Q 116 44 132 53 V 73 H 101 Z",
+      "scroll_down": "M 101 99 H 132 V 118 H 101 Z",
+      "tilt_left": "M 95 57 H 101 V 116 H 95 Z",
+      "tilt_right": "M 132 57 H 139 V 116 H 132 Z",
+      "side_forward": "M 10 143 Q 17 138 19 148 L 24 183 Q 20 194 15 184 Z",
+      "side_back": "M 15 198 Q 23 191 25 202 L 30 242 Q 25 255 20 243 Z"
+    }
+  },
+  "side": {
+    "image": "mouse-side.png",
+    "width": 447,
+    "height": 182,
+    "regions": {
+      "side_forward": "M 140 81 Q 167 67 205 59 Q 215 57 215 67 L 213 82 Q 180 89 151 99 Q 140 96 140 81 Z",
+      "side_back": "M 220 58 Q 251 52 287 55 Q 298 56 294 69 Q 290 80 278 82 L 222 85 Z"
+    }
+  }
+}

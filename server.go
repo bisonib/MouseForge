@@ -37,6 +37,14 @@ var trayOffLight []byte
 //go:embed assets/icon.png
 var iconPNG []byte
 
+// Mouse pictures for the settings window (top and side view).
+//
+//go:embed assets/mouse-top.png
+var mouseTopPNG []byte
+
+//go:embed assets/mouse-side.png
+var mouseSidePNG []byte
+
 // appVersion is replaced by the real version number when GitHub builds a release.
 var appVersion = "1.5.0"
 
@@ -76,6 +84,14 @@ func startServer() error {
 		w.Header().Set("Content-Type", "image/png")
 		w.Write(iconPNG)
 	})
+	for name, data := range map[string][]byte{"mouse-top.png": mouseTopPNG, "mouse-side.png": mouseSidePNG} {
+		data := data
+		mux.HandleFunc(prefix+name, func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type", "image/png")
+			w.Header().Set("Cache-Control", "max-age=86400")
+			w.Write(data)
+		})
+	}
 	mux.HandleFunc(prefix+"api/state", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, map[string]any{"config": getConfig(), "startup": startupEnabled(), "version": appVersion, "repo": repoURL})
 	})

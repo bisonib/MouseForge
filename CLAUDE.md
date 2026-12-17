@@ -28,7 +28,7 @@ MouseForge is a Windows 11 mouse button remapper (an X-Mouse Button Control repl
 | `uiwindow.go` | Keeps the settings window from being resized narrower than the layout needs (1100 px with the full sidebar, 720 px with the compact one), by watching for the end of a resize |
 | `icons.go` | App icons for the UI (`api/icon?exe=…`): extracts the exe's icon as PNG, using paths remembered in `exePaths` |
 | `ui/index.html` | The whole settings UI (HTML/CSS/JS in one file, embedded with `go:embed`) |
-| `assets/` | `app.ico` (exe icon), `icon.png` (window/favicon + in-app logo), `tray-{on,off}-{dark,light}.ico` (tray: light logo for a dark taskbar and vice versa, chosen from the registry's `SystemUsesLightTheme`) |
+| `assets/` | `app.ico` (exe icon), `icon.png` (window/favicon + in-app logo), `mouse-{top,side}.png` (mouse picture), `tray-{on,off}-{dark,light}.ico` (tray: light logo for a dark taskbar and vice versa, chosen from the registry's `SystemUsesLightTheme`) |
 | `rsrc.rc` | Exe icon + version info, compiled with windres into a `.syso` |
 
 Key design points:
@@ -44,6 +44,12 @@ Key design points:
   `config.ui` (a raw JSON blob only the UI reads). Icons are inline Lucide SVGs (no downloads — the app works offline).
   The mouse picture lights up buttons as they're pressed by polling `api/pressed` (only while the window is focused;
   the hooks record presses with two atomic stores, and only while the UI is asking).
+- The mouse picture (approved design, Dec 2026) is the supplied artwork in `MouseForge-v2/` (originals, overlay SVGs,
+  `regions.json`, reference screenshot, `preview.html`). The app uses `assets/mouse-top.png` / `assets/mouse-side.png`, which are
+  those PNGs with the baked purple lighting neutralised (the glow is drawn live in the accent colour). The overlay paths are
+  copied into `MOUSE_VIEWS` in `ui/index.html` and mapped to trigger names (left_click→Left, side_forward→Forward = front
+  side button, …); each view is a box with the image's exact aspect ratio so image and overlay stay aligned. Don't redraw
+  the mouse with SVG shapes.
 - Opening the settings window uses `findUIWindow()` (an Edge window, class `Chrome_WidgetWin_1`, titled "MouseForge") to focus
   an existing one, and a fresh start closes a leftover one from an earlier run, so the page
   `<title>` must stay exactly `MouseForge`.

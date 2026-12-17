@@ -27,7 +27,6 @@
   --success:#34D399; --error:#F87171; --warn:#FBBF24;
   --accent:#A78BFA; --on-accent:#0C0D10;
   --shadow:0 16px 48px rgb(0 0 0 / .5), 0 0 0 1px rgb(255 255 255 / .02);
-  --mouse-a:#262933; --mouse-b:#15171C; --mouse-edge:#3A3E4B; --mouse-part:#1C1E25;
   --scrim:rgb(4 5 8 / .6);
 }
 [data-theme="light"]{
@@ -37,7 +36,6 @@
   --success:#059669; --error:#DC2626; --warn:#B45309;
   --accent:#7C3AED; --on-accent:#FFFFFF;
   --shadow:0 16px 48px rgb(20 20 30 / .14), 0 0 0 1px rgb(0 0 0 / .03);
-  --mouse-a:#FFFFFF; --mouse-b:#E7E7EC; --mouse-edge:#C9C9D2; --mouse-part:#F1F1F4;
   --scrim:rgb(20 20 30 / .25);
 }
 :root{
@@ -239,11 +237,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .phead .acts{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .phead .acts .lbl{font-size:12.5px;color:var(--text2);display:flex;align-items:center;gap:var(--s2);margin-right:var(--s1)}
 .work{display:grid;gap:var(--s4);padding:0 var(--s5) var(--s5);grid-template-columns:minmax(0,1fr);align-items:start;width:100%;max-width:1680px}
-@container (min-width:960px){
-  .work{grid-template-columns:minmax(300px,5fr) minmax(0,7fr)}
-  .viz .view{height:clamp(200px, 30vh, 300px)}
-  .viz{position:sticky;top:var(--s4)}
-}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r-lg);min-width:0}
 .card-h{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);min-height:52px;flex-wrap:wrap}
 .card-h h2{margin:0;font-size:13.5px;font-weight:650}
@@ -251,33 +244,38 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .fade-in{animation:fadein var(--dur) var(--ease)}
 @keyframes fadein{from{opacity:0;transform:translateY(3px)}}
 
-/* ---------- mouse visualisation ---------- */
-.viz .views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:var(--s2);padding:0 var(--s3) var(--s2)}
-.view{position:relative;background:var(--bg);border:1px solid var(--border);border-radius:var(--r-md);padding:var(--s3);display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0;
-  background-image:radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text3) 22%, transparent) 1px, transparent 0);background-size:16px 16px}
-.view .vl{position:absolute;left:10px;top:8px;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3)}
-.view{height:clamp(168px, 24vh, 240px)}
-.view svg{display:block;width:100%;height:100%;overflow:visible}
-.view.side svg{height:78%}
-.m-body{fill:url(#mgrad);stroke:var(--mouse-edge);stroke-width:1}
-.m-line{fill:none;stroke:var(--mouse-edge);stroke-width:1}
-.m-rib{stroke:var(--text3);stroke-width:.8;opacity:.5}
-.m-led{fill:var(--text3);transition:fill var(--dur)}
-.m-led.on{fill:var(--success)}
-.hs{fill:var(--mouse-part);stroke:var(--mouse-edge);stroke-width:1;cursor:pointer;transition:fill var(--dur-fast),stroke var(--dur-fast)}
-.hs.ghost{fill:transparent}
-.hs:hover{fill:var(--elev3);stroke:var(--border-strong)}
-.hs.custom{fill:var(--accent-weak);stroke:var(--accent)}
-.hs.inh{stroke:var(--accent);stroke-dasharray:3 2.5}
-.hs.off{stroke:var(--text3);stroke-dasharray:2 2}
-.hs.sel{fill:var(--accent-mid);stroke:var(--accent);stroke-width:2}
-.hs.live{animation:livepulse 420ms var(--ease)}
-@keyframes livepulse{0%{fill:var(--accent)}100%{}}
-.hs-arrow{fill:none;stroke:var(--text2);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+/* ---------- mouse visualisation (supplied artwork + SVG overlays) ----------
+   Each view is a box with the image's exact aspect ratio; the image and its overlay
+   both fill it, so the button regions stay aligned at any size or DPI. */
+.viz{container-type:inline-size}
+.stage{--mh:min(clamp(210px, 36vh, 400px), calc((100cqw - 96px) / 1.95));position:relative;display:flex;align-items:center;justify-content:center;gap:clamp(16px, 5cqw, 64px);
+  padding:var(--s3) var(--s4) 34px;margin:0 var(--s3) var(--s2);border-radius:var(--r-md);overflow:hidden;
+  background:radial-gradient(60% 55% at 50% 100%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%), var(--bg)}
+.mview{position:relative;flex:none;margin:0;isolation:isolate}
+.mview.top{height:var(--mh);aspect-ratio:235/363}
+.mview.sideview{height:calc(var(--mh) * .5014);aspect-ratio:447/182;margin-top:calc(var(--mh) * .12)}
+.mview img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none;-webkit-user-drag:none;pointer-events:none;
+  filter:drop-shadow(0 18px 22px rgb(0 0 0 / .45))}
+[data-theme="light"] .mview img{filter:drop-shadow(0 14px 18px rgb(0 0 0 / .22))}
+.mview::after{content:"";position:absolute;left:12%;right:12%;bottom:-5%;height:8%;border-radius:50%;background:color-mix(in srgb, var(--accent) 30%, transparent);filter:blur(14px);z-index:-1}
+.mview svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.mview figcaption{position:absolute;left:0;right:0;top:calc(100% + 10px);text-align:center;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);white-space:nowrap}
+.hs{fill:transparent;stroke:transparent;stroke-width:1;cursor:pointer;outline:none;stroke-linejoin:round;
+  transition:fill var(--dur-fast) var(--ease),stroke var(--dur-fast) var(--ease),filter var(--dur) var(--ease)}
+.hs.custom{fill:color-mix(in srgb, var(--accent) 12%, transparent);stroke:color-mix(in srgb, var(--accent) 55%, transparent)}
+.hs.inh{stroke:color-mix(in srgb, var(--accent) 60%, transparent);stroke-dasharray:3 2.5}
+.hs.off{stroke:color-mix(in srgb, var(--text3) 80%, transparent);stroke-dasharray:2 2}
+.hs:hover,.hs:focus-visible{fill:color-mix(in srgb, var(--accent) 30%, transparent);stroke:color-mix(in srgb, var(--accent) 75%, transparent)}
+.hs.sel{fill:color-mix(in srgb, var(--accent) 72%, #2E1065);mix-blend-mode:screen;stroke:color-mix(in srgb, var(--accent) 70%, white);stroke-width:1.4;stroke-dasharray:none;
+  filter:drop-shadow(0 0 4px var(--accent)) drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 70%, transparent))}
+.hs.live{animation:livepulse 520ms var(--ease)}
+@keyframes livepulse{0%{fill:color-mix(in srgb, var(--accent) 85%, white);stroke:#fff;filter:drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 16px var(--accent))}}
+.hs.hit{fill:transparent!important;stroke:none!important;filter:none!important;animation:none!important}
 .legend{display:flex;align-items:center;gap:var(--s3);flex-wrap:wrap;font-size:11.5px;color:var(--text3)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--mouse-edge);background:var(--mouse-part)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px;border:1px solid var(--border-strong);background:transparent}
 .legend i.c{background:var(--accent-weak);border-color:var(--accent)}
 .legend i.h{background:transparent;border:1px dashed var(--accent)}
+.legend i.s{background:var(--accent);border-color:var(--accent);box-shadow:0 0 6px var(--accent)}
 .learned{display:flex;flex-wrap:wrap;gap:6px;padding:var(--s1) var(--s3) var(--s3)}
 .learned .lt{width:100%;font-size:10.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--text3);padding:2px 2px 0}
 .lchip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 8px;border-radius:var(--r);background:var(--elev);border:1px solid var(--border);font-size:12px;transition:background var(--dur-fast),border-color var(--dur-fast)}
@@ -469,8 +467,6 @@ details.qk[open] summary .ic.chev{transform:rotate(90deg)}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <linearGradient id="mgrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--mouse-a)"/><stop offset="1" style="stop-color:var(--mouse-b)"/></linearGradient>
-    <linearGradient id="mgradside" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--mouse-a)"/><stop offset="1" style="stop-color:var(--mouse-b)"/></linearGradient>
     <clipPath id="mmclip"><rect x="5.5" y="2" width="9" height="16" rx="4.5"/></clipPath>
   </defs>
 </svg>
@@ -522,7 +518,7 @@ const PT = {
   "Detect button":"Detectar botão", "Rename":"Renomear", "Duplicate":"Duplicar", "Reset profile":"Zerar perfil", "Delete profile":"Apagar perfil",
   "Turn off":"Desligar", "Profile on":"Perfil ligado", "Profile off":"Perfil desligado",
   // visualisation
-  "Mouse":"Mouse", "Top":"Topo", "Left side":"Lateral esquerda", "Customized":"Personalizado", "From Default":"Do Padrão", "Normal":"Normal",
+  "Mouse":"Mouse", "Top view":"Vista de cima", "Side view":"Vista lateral", "Selected":"Selecionado", "Customized":"Personalizado", "From Default":"Do Padrão", "Normal":"Normal",
   "Learned buttons":"Botões aprendidos", "Remapping is on":"Remapeamento ligado", "Remapping is paused":"Remapeamento pausado",
   "Lights up when you press a button.":"Acende quando você aperta um botão.",
   // table
@@ -957,40 +953,46 @@ function hsTitle(tr){
   return `<title>${esc(trigInfo(tr).name)} — ${esc(txt)}</title>`;
 }
 function plainSummary(m){ const d=document.createElement("div"); d.innerHTML=summary(m); return d.textContent.replace(/\s+/g," ").trim(); }
+// Overlay regions supplied with the artwork (MouseForge-v2/regions.json), mapped to engine trigger names.
+const MOUSE_VIEWS = {
+  top: {img:"mouse-top.png", w:235, h:363, regions:[
+    ["left_click","Left","M 102 11 Q 47 22 24 55 Q 5 100 35 181 L 98 164 L 99 54 L 102 46 Z"],
+    ["right_click","Right","M 126 11 Q 176 26 194 55 Q 211 95 194 185 L 135 166 L 135 52 L 126 45 Z"],
+    // wider invisible targets for the thin tilt regions (drawn under the real ones)
+    ["tilt_left","WheelLeft","M 88 57 H 101 V 116 H 88 Z","hit"],
+    ["tilt_right","WheelRight","M 132 57 H 146 V 116 H 132 Z","hit"],
+    ["tilt_left","WheelLeft","M 95 57 H 101 V 116 H 95 Z"],
+    ["tilt_right","WheelRight","M 132 57 H 139 V 116 H 132 Z"],
+    ["scroll_up","WheelUp","M 101 53 Q 116 44 132 53 V 73 H 101 Z"],
+    ["middle_click","Middle","M 101 73 H 132 V 99 H 101 Z"],
+    ["scroll_down","WheelDown","M 101 99 H 132 V 118 H 101 Z"],
+    ["side_forward","Forward","M 10 143 Q 17 138 19 148 L 24 183 Q 20 194 15 184 Z"],
+    ["side_back","Back","M 15 198 Q 23 191 25 202 L 30 242 Q 25 255 20 243 Z"],
+  ]},
+  sideview: {img:"mouse-side.png", w:447, h:182, regions:[
+    ["side_forward","Forward","M 140 81 Q 167 67 205 59 Q 215 57 215 67 L 213 82 Q 180 89 151 99 Q 140 96 140 81 Z"],
+    ["side_back","Back","M 220 58 Q 251 52 287 55 Q 298 56 294 69 Q 290 80 278 82 L 222 85 Z"],
+  ]},
+};
+const MOUSE_IMG = MOCK ? "../assets/" : "";
+function mouseView(key, label){
+  const v = MOUSE_VIEWS[key];
+  const paths = v.regions.map(([id,tr,d,hit])=> hit
+    ? `<path class="hs hit" data-t="${tr}" d="${d}" aria-hidden="true"/>`
+    : `<path class="${hsCls(tr)}" data-t="${tr}" data-id="${id}" d="${d}" tabindex="0" role="button" aria-label="${esc(trigInfo(tr).name)}" aria-pressed="${sel===tr}">${hsTitle(tr)}</path>`).join("");
+  return `<figure class="mview ${key}"><img src="${MOUSE_IMG}${v.img}" alt="" draggable="false">
+    <svg viewBox="0 0 ${v.w} ${v.h}" preserveAspectRatio="none" role="group" aria-label="${esc(label)}">${paths}</svg>
+    <figcaption>${esc(label)}</figcaption></figure>`;
+}
 function renderViz(){
-  const top = `<svg viewBox="0 0 160 252" role="img" aria-label="${esc(t("Top"))}">
-    <path class="m-body" d="M80 6 C46 6 26 32 22 76 C18 120 16 160 22 196 C28 230 50 246 80 246 C110 246 132 230 138 196 C144 160 142 120 138 76 C134 32 114 6 80 6 Z"/>
-    <path data-t="Left" class="${hsCls("Left")}" d="M77 10 C49 11.5 30 35 26.2 76 C25.4 84 24.8 92 24.5 102 L77 102 Z">${hsTitle("Left")}</path>
-    <path data-t="Right" class="${hsCls("Right")}" d="M83 10 C111 11.5 130 35 133.8 76 C134.6 84 135.2 92 135.5 102 L83 102 Z">${hsTitle("Right")}</path>
-    <rect x="70" y="24" width="20" height="56" rx="10" fill="var(--bg)" stroke="var(--mouse-edge)"/>
-    <rect data-t="WheelUp" class="${hsCls("WheelUp","ghost")}" x="72" y="12" width="16" height="10" rx="4">${hsTitle("WheelUp")}</rect>
-    <path class="hs-arrow" d="M76.5 18.5 80 15.5 83.5 18.5"/>
-    <rect data-t="Middle" class="${hsCls("Middle")}" x="73.5" y="30" width="13" height="44" rx="6.5">${hsTitle("Middle")}</rect>
-    ${[36,41,46,51,56,61,66].map(y=>`<line class="m-rib" x1="76" x2="84" y1="${y}" y2="${y}" pointer-events="none"/>`).join("")}
-    <rect data-t="WheelDown" class="${hsCls("WheelDown","ghost")}" x="72" y="82" width="16" height="10" rx="4">${hsTitle("WheelDown")}</rect>
-    <path class="hs-arrow" d="M76.5 85.5 80 88.5 83.5 85.5"/>
-    <rect data-t="WheelLeft" class="${hsCls("WheelLeft")}" x="62" y="38" width="6" height="28" rx="3">${hsTitle("WheelLeft")}</rect>
-    <rect data-t="WheelRight" class="${hsCls("WheelRight")}" x="92" y="38" width="6" height="28" rx="3">${hsTitle("WheelRight")}</rect>
-    <path data-t="Forward" class="${hsCls("Forward")}" d="M19.2 128 C17.6 130 17.2 140 17.6 152 L22 152 L22 128 Z">${hsTitle("Forward")}</path>
-    <path data-t="Back" class="${hsCls("Back")}" d="M17.7 157 C17.9 168 18.6 176 19.8 182 L23 182 L22.4 157 Z">${hsTitle("Back")}</path>
-    <circle class="m-led ${state.config.enabled?"on":""}" cx="80" cy="214" r="2.6"><title>${esc(state.config.enabled?t("Remapping is on"):t("Remapping is paused"))}</title></circle>
-  </svg>`;
-  const side = `<svg viewBox="0 0 260 132" role="img" aria-label="${esc(t("Left side"))}">
-    <path class="m-body" style="fill:url(#mgradside)" d="M20 114 C12 114 9 106 13 97 C25 72 52 46 96 32 C130 21 172 20 202 34 C230 47 247 72 249 97 C250 108 245 114 236 114 Z"/>
-    <path class="m-line" d="M22 92 C38 68 66 48 108 36" opacity=".7"/>
-    <path class="m-line" d="M30 102 C80 108 170 108 236 100" opacity=".5"/>
-    <rect x="14" y="112" width="232" height="5" rx="2.5" fill="var(--mouse-edge)" opacity=".6"/>
-    <rect data-t="Forward" class="${hsCls("Forward")}" x="64" y="58" width="44" height="15" rx="7.5" transform="rotate(-6 86 65)">${hsTitle("Forward")}</rect>
-    <rect data-t="Back" class="${hsCls("Back")}" x="113" y="56" width="44" height="15" rx="7.5" transform="rotate(-2 135 63)">${hsTitle("Back")}</rect>
-  </svg>`;
   const extras = profileTriggers(prof()).filter(x=>!isStd(x));
   const chips = extras.map(tr=>{
     const m = findMap(prof(),tr) || findMap(state.config.profiles[0],tr);
     return `<button class="lchip ${trigState(tr)} ${sel===tr?"sel":""}" data-t="${esc(tr)}" title="${esc(trigInfo(tr,m).name)}">${ic("keyboard","s14")}<span>${esc(trigInfo(tr,m).name)}</span>${keycaps(tr.replace(/^Key:/,""))}</button>`;
   }).join("");
   $("#viz").innerHTML = `<div class="card-h"><h2>${t("Mouse")}</h2><span class="sp"></span>
-      <div class="legend"><span><i class="c"></i>${t("Customized")}</span>${cur>0?`<span><i class="h"></i>${t("From Default")}</span>`:""}<span><i></i>${t("Normal")}</span></div></div>
-    <div class="views"><div class="view top"><span class="vl">${t("Top")}</span>${top}</div><div class="view side"><span class="vl">${t("Left side")}</span>${side}</div></div>
+      <div class="legend"><span><i class="s"></i>${t("Selected")}</span><span><i class="c"></i>${t("Customized")}</span>${cur>0?`<span><i class="h"></i>${t("From Default")}</span>`:""}<span><i></i>${t("Normal")}</span></div></div>
+    <div class="stage">${mouseView("top", t("Top view"))}${mouseView("sideview", t("Side view"))}</div>
     ${extras.length?`<div class="learned"><div class="lt">${t("Learned buttons")}</div>${chips}</div>`:""}`;
 }
 
@@ -1635,6 +1637,8 @@ document.addEventListener("change", e=>{
 });
 document.addEventListener("input", e=>{ if (e.target.id==="search"){ query = e.target.value; const pos = e.target.selectionStart; renderSide(); const s=$("#search"); s.focus(); s.setSelectionRange(pos,pos); } });
 document.addEventListener("keydown", e=>{
+  // Enter/Space on a focused button region of the mouse picture selects it
+  if ((e.key==="Enter"||e.key===" ") && e.target.matches && e.target.matches(".mview .hs[data-t]")){ e.preventDefault(); select(e.target.dataset.t); return; }
   if (e.key==="Escape"){
     if (menuOpen){ closeMenu(); return; }
     if ($("#dlgOv").classList.contains("show")){ dlgCancel(); return; }
