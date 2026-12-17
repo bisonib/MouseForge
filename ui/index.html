@@ -315,6 +315,11 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .picker .ic:first-child{color:var(--accent)}
 .picker .lbl{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .picker .chev{color:var(--text3)}
+.own{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin-top:var(--s2)}
+.own>span{font-size:12px;color:var(--text3);margin-right:2px}
+.own .btn{height:30px}
+.own .btn.sel{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.menu .mgrp .mi .tx small{white-space:normal}
 .sends{display:flex;align-items:center;gap:var(--s2);font-size:12.5px;color:var(--text3);margin-top:calc(var(--s2) * -1)}
 .sends .key{height:20px;min-width:20px;font-size:11px}
 details.adv{border-top:1px solid var(--border);padding-top:var(--s2)}
@@ -648,6 +653,11 @@ const PT = {
   "Add program…":"Adicionar programa…", "Introduction":"Introdução", "A quick look at how MouseForge works.":"Uma olhada rápida em como o MouseForge funciona.",
   "<b>Ctrl+F</b> search apps · <b>Ctrl+S</b> apply changes · <b>Esc</b> close or cancel":"<b>Ctrl+F</b> buscar apps · <b>Ctrl+S</b> aplicar alterações · <b>Esc</b> fechar ou cancelar",
   "Front side button":"Botão lateral da frente", "Rear side button":"Botão lateral de trás", "Wheel tilt left":"Roda inclinada à esquerda", "Wheel tilt right":"Roda inclinada à direita",
+  "Make your own":"Crie o seu", "Or make your own:":"Ou crie o seu:", "Key combination":"Combinação de teclas",
+  "Any keys you choose, like Ctrl+Shift+T":"Qualquer tecla que você escolher, como Ctrl+Shift+T",
+  "Several keys, clicks or text, one after another":"Várias teclas, cliques ou textos, um depois do outro",
+  "Types a word or sentence for you":"Digita uma palavra ou frase para você",
+  "Undo the changes you haven't applied":"Desfaz as mudanças que você ainda não aplicou", "Changes discarded":"Mudanças descartadas",
   "Popular":"Populares", "Like a browser's Back button":"Como o Voltar do navegador", "Like a browser's Forward button":"Como o Avançar do navegador",
   "Switch applications":"Trocar de aplicativo", "Close window":"Fechar janela", "Volume up":"Aumentar volume", "Volume down":"Diminuir volume",
   "More shortcuts":"Mais atalhos", "Previous tab":"Aba anterior", "Refresh":"Atualizar página", "Previous track":"Música anterior",
@@ -764,8 +774,9 @@ const ACTIONS = [
   {g:"More shortcuts", id:"enter",  name:"Enter",            ic:"keyboard", kind:"keys", v:"Enter"},
   {g:"More shortcuts", id:"del",    name:"Delete",           ic:"keyboard", kind:"keys", v:"Delete"},
   {g:"More shortcuts", id:"esc",    name:"Escape",           ic:"keyboard", kind:"keys", v:"Esc"},
-  {g:"Keyboard", id:"custom", name:"Custom keyboard shortcut", ic:"keyboard", kind:"keys"},
-  {g:"Keyboard", id:"text",   name:"Type text",                ic:"type",     kind:"text"},
+  {g:"Make your own", id:"custom", name:"Custom keyboard shortcut", short:"Key combination", ic:"keyboard", kind:"keys",  d:"Any keys you choose, like Ctrl+Shift+T"},
+  {g:"Make your own", id:"macro",  name:"Macro",                    short:"Macro",           ic:"zap",      kind:"macro", d:"Several keys, clicks or text, one after another"},
+  {g:"Make your own", id:"text",   name:"Type text",                short:"Type text",       ic:"type",     kind:"text",  d:"Types a word or sentence for you"},
   {g:"Mouse", id:"mleft",  name:"Left click",   ic:"mouse",   kind:"mouse", v:"Left"},
   {g:"Mouse", id:"mright", name:"Right click",  ic:"mouse",   kind:"mouse", v:"Right"},
   {g:"Mouse", id:"mmid",   name:"Middle click", ic:"mouse",   kind:"mouse", v:"Middle"},
@@ -774,11 +785,10 @@ const ACTIONS = [
   {g:"Mouse", id:"sdn",    name:"Scroll down",  ic:"arrowD",  kind:"mouse", v:"WheelDown"},
   {g:"Mouse", id:"sleft",  name:"Scroll left",  ic:"arrowL",  kind:"mouse", v:"WheelLeft"},
   {g:"Mouse", id:"sright", name:"Scroll right", ic:"arrowR",  kind:"mouse", v:"WheelRight"},
-  {g:"Advanced", id:"macro",   name:"Macro",              ic:"zap",    kind:"macro",   hint:"Several steps in a row"},
   {g:"Advanced", id:"run",     name:"Launch application", ic:"launch", kind:"run",     hint:"App, file, folder or website"},
   {g:"Advanced", id:"disable", name:"Disable button",     ic:"ban",    kind:"disable", hint:"Button does nothing"},
 ];
-const GROUPS = ["Popular","Keyboard","Mouse","More shortcuts","Advanced"];
+const GROUPS = ["Make your own","Popular","Mouse","More shortcuts","Advanced"];
 const MOUSE_OUT = [["Left","Left click"],["Right","Right click"],["Middle","Middle click"],["Back","Back"],["Forward","Forward"],["DoubleClick","Double click"],["WheelUp","Scroll up"],["WheelDown","Scroll down"],["WheelLeft","Scroll left"],["WheelRight","Scroll right"]];
 const ACCENTS = [
   {k:"lavender", name:"Lavender",      dark:"#A78BFA", light:"#7C3AED"},
@@ -1195,13 +1205,15 @@ function editorHTML(){
   <div class="insp-body">`;
   if (tr==="Left") h += `<div class="note">${ic("alert","s14")}<span>${t("Changing Left click can make your mouse hard to use. Tip: change it in an app profile instead of Default.")}</span></div>`;
   h += `<div class="fld"><div class="fl">${t("What should this button do?")}</div>
-    <button class="picker ${a?"":"empty"}" id="actBtn" data-act="actMenu" aria-haspopup="listbox">${a?ic(a.ic,"s18"):ic("search","s18")}<span class="lbl">${a?esc(t(a.name)):esc(t("Choose an action…"))}</span>${ic("chevD","s14 chev")}</button></div>
+    <button class="picker ${a?"":"empty"}" id="actBtn" data-act="actMenu" aria-haspopup="listbox">${a?ic(a.ic,"s18"):ic("search","s18")}<span class="lbl">${a?esc(t(a.name)):esc(t("Choose an action…"))}</span>${ic("chevD","s14 chev")}</button>
+    <div class="own"><span>${t("Or make your own:")}</span>${ACTIONS.filter(x=>x.g==="Make your own").map(x=>`<button class="btn sm ${a&&a.id===x.id?"sel":""}" data-own="${x.id}" title="${esc(t(x.d))}">${ic(x.ic,"s14")}${t(x.short)}</button>`).join("")}</div></div>
     ${actionFields(a)}
     ${advancedHTML(a, own)}
   </div>
   <div class="insp-foot">
     ${own?`<button class="btn ghost sm" id="edReset" title="${esc(t("Go back to what this button normally does"))}">${ic("reset","s14")}${t("Reset to default")}</button>`:""}
     <span class="sp"></span>
+    <button class="btn ghost" id="edDiscard" disabled title="${esc(t("Undo the changes you haven't applied"))}">${t("Discard")}</button>
     <button class="btn primary" id="edSave" disabled>${ic("check","s14")}${t("Apply changes")}</button>
   </div>`;
   return h;
@@ -1276,7 +1288,7 @@ function openActionMenu(anchor){
   const curA = actionOf(ed.m);
   const items = GROUPS.map(g=>{
     const list = ACTIONS.filter(a=>a.g===g);
-    return `<div class="mgrp"><div class="mh">${t(g)}</div>${list.map(a=>`<button class="mi ${curA&&curA.id===a.id?"cur":""}" data-mi="${a.id}" data-s="${esc((t(a.name)+" "+a.name+" "+(a.v||"")+" "+t(g)).toLowerCase())}">${ic(a.ic)}<span class="tx"><b>${esc(t(a.name))}</b></span>${a.v && a.kind==="keys" && !isMediaKey(a.v) ? `<span class="sc">${esc(a.v)}</span>` : a.hint && a.g==="Advanced" ? `<span class="sc">${esc(t(a.hint))}</span>` : ""}</button>`).join("")}</div>`;
+    return `<div class="mgrp"><div class="mh">${t(g)}</div>${list.map(a=>`<button class="mi ${curA&&curA.id===a.id?"cur":""}" data-mi="${a.id}" data-s="${esc((t(a.name)+" "+a.name+" "+(a.v||"")+" "+t(g)+" "+(a.d?t(a.d)+" "+a.d:"")).toLowerCase())}">${ic(a.ic)}<span class="tx"><b>${esc(t(a.name))}</b>${a.d?`<small>${esc(t(a.d))}</small>`:""}</span>${a.v && a.kind==="keys" && !isMediaKey(a.v) ? `<span class="sc">${esc(a.v)}</span>` : a.hint && a.g==="Advanced" ? `<span class="sc">${esc(t(a.hint))}</span>` : ""}</button>`).join("")}</div>`;
   }).join("");
   const m = openMenu(anchor, `<div class="msearch">${ic("search","s14")}<input id="actSearch" placeholder="${esc(t("Search actions"))}" autocomplete="off"></div><div class="mlist" style="max-height:min(420px, 60vh)">${items}<div class="mempty hide" id="actNone">${t("No actions match.")}</div></div>`, id=>setAction(id));
   m.style.width = Math.max(300, anchor.getBoundingClientRect().width) + "px";
@@ -1333,6 +1345,8 @@ function wireEditor(){
   const rn = $("#renameBtn");
   if (rn) rn.onclick = async ()=>{ collectFields(); const n = await promptText(t("Rename this button"), t("Name"), ed.m.label || ""); if (n){ ed.m.label = n; rerenderEditor(); } };
   $("#edSave").onclick = saveEditor;
+  $("#edDiscard").onclick = discardEditor;
+  body.querySelectorAll("[data-own]").forEach(b=>b.onclick=()=>setAction(b.dataset.own));
   if ($("#edTest")) $("#edTest").onclick = testEditor;
   if ($("#edReset")) $("#edReset").onclick = ()=>resetTrigger(ed.trigger);
 }
@@ -1341,8 +1355,16 @@ function onFieldInput(){
   const pv = $("#comboPreview"); if (pv) pv.innerHTML = keycaps($("#comboIn").value.trim());
   updateDirty();
 }
+function discardEditor(){
+  if (!ed) return;
+  cancelLearning();
+  const adv = ed.adv; buildEd(ed.trigger); ed.adv = adv;
+  renderInsp(false); toast(t("Changes discarded"));
+}
 function updateDirty(){
-  const s = $("#edSave"); if (s) s.disabled = !(isDirty() && ed.m.kind);
+  const dirty = isDirty();
+  const s = $("#edSave"); if (s) s.disabled = !(dirty && ed.m.kind);
+  const d = $("#edDiscard"); if (d) d.disabled = !dirty;
 }
 function useTrigger(res){
   const existing = findMap(prof(), res);
