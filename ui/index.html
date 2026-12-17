@@ -150,13 +150,6 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 var(--s2) 0 var(--s4);flex:none}
 .brand img{width:26px;height:26px;border-radius:7px;flex:none}
 .brand .nm{font:650 15px/1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
-.master{margin:0 var(--s2) var(--s2);display:flex;align-items:center;gap:10px;height:40px;padding:0 10px 0 12px;border-radius:var(--r);flex:none;cursor:pointer;transition:background var(--dur-fast)}
-.master:hover{background:var(--elev)}
-.master .st-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex:none;transition:background var(--dur)}
-.master.off .st-dot{background:var(--warn)}
-.master .txt{flex:1;min-width:0;font-weight:600;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.master .state{font-size:12.5px;color:var(--text2);white-space:nowrap}
-.master.off .state{color:var(--warn)}
 .plist{flex:1;min-height:0;overflow:auto;padding:0 var(--s2) var(--s2)}
 .sect-label{display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 4px 0 12px;margin-top:var(--s2);font-size:11.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text3)}
 .sect-label .btn{color:var(--text3)}
@@ -175,6 +168,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 .pitem.sel .cnt{color:var(--accent)}
 .pitem.disabled .pt,.pitem.disabled .appic{opacity:.45}
 .pitem .live-dot{width:7px;height:7px;box-shadow:none}
+.pitem{cursor:pointer}
+.pitem .sw{flex:none;margin-left:2px}
+.pitem.disabled .cnt{opacity:.45}
 .add-row{width:100%;display:flex;align-items:center;gap:10px;height:40px;padding:0 10px;margin-top:2px;border-radius:var(--r);color:var(--text2);font-size:13.5px}
 .add-row:hover{color:var(--text);background:var(--elev)}
 .add-row .plus{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;border:1px dashed var(--border-strong)}
@@ -186,11 +182,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 /* compact sidebar: icons only */
 .collapsed .brand{padding:0;justify-content:center}
 .collapsed .brand .txt,.collapsed .brand .colbtn,.collapsed .search,.collapsed .pitem .pt,.collapsed .pitem .cnt,
-.collapsed .sect-label span,.collapsed .sect-label .btn,.collapsed .navbtn span,.collapsed .add-row span:not(.plus),.collapsed .master .txt,.collapsed .master .state,.collapsed .master .sw{display:none}
+.collapsed .sect-label span,.collapsed .sect-label .btn,.collapsed .navbtn span,.collapsed .add-row span:not(.plus),.collapsed .pitem .sw{display:none}
 .colbtn-c{display:none}
 .collapsed .colbtn-c{display:flex}
-.collapsed .master{margin:0 auto var(--s2);width:40px;padding:0;justify-content:center}
-.collapsed .master .st-dot{width:10px;height:10px}
 .collapsed .sect-label{justify-content:center;padding:0;margin-top:var(--s1);height:16px}
 .collapsed .sect-label::before{content:"";width:20px;height:1px;background:var(--border)}
 .collapsed .pitem,.collapsed .add-row{justify-content:center;padding:0}
@@ -502,6 +496,9 @@ const PT = {
   "Apps":"Apps", "Search apps":"Buscar apps", "Add app":"Adicionar app", "Global":"Global", "All apps":"Todos os apps",
   "Default (all apps)":"Padrão (todos os apps)", "No apps yet":"Nenhum app ainda", "No apps match your search.":"Nenhum app encontrado.",
   "Collapse sidebar":"Recolher barra lateral", "Expand sidebar":"Expandir barra lateral", "Settings & help":"Configurações e ajuda",
+  "Remapping is paused":"O remapeamento está pausado", "On — click to turn off for this app":"Ligado — clique para desligar neste app",
+  "Off — click to turn on for this app":"Desligado — clique para ligar neste app", "Turn on/off for {0}":"Ligar/desligar para {0}",
+  "{0} is on":"{0} ligado", "{0} is off":"{0} desligado", "Press a mouse button to find it in the list or add it":"Aperte um botão do mouse para achá-lo na lista ou adicioná-lo",
   "Remapping on":"Remapeamento ligado", "Remapping paused":"Remapeamento pausado", "Buttons are remapped":"Botões remapeados",
   "Your mouse works normally":"Seu mouse funciona normal", "Turn remapping on/off":"Ligar/desligar o remapeamento",
   "In use":"Em uso", "Active in Windows right now":"Ativo no Windows agora", "More options":"Mais opções",
@@ -993,11 +990,12 @@ function renderSide(){
     const live = i===active.profile && active.exe;
     const n = p.mappings.length;
     const tip = i===0 ? t("Used for every app that doesn't have its own profile.") : (p.apps.join(", ") || t("No apps yet"));
-    return `<button class="pitem ${i===cur?"sel":""} ${p.enabled?"":"disabled"}" data-prof="${i}" title="${esc(profName(p,i))} — ${esc(tip)}">
+    return `<div class="pitem ${i===cur?"sel":""} ${p.enabled?"":"disabled"}" role="button" tabindex="0" data-prof="${i}" title="${esc(profName(p,i))} — ${esc(tip)}">
       ${profIcon(p,i)}<span class="pt">${esc(profName(p,i))}</span>
       ${live?`<span class="live-dot" title="${esc(t("Active in Windows right now"))}"></span>`:""}
       ${n?`<span class="cnt" title="${esc(customizedText(n))}">${n}</span>`:""}
-    </button>`;
+      ${i>0?`<label class="sw sm" title="${esc(p.enabled?t("On — click to turn off for this app"):t("Off — click to turn on for this app"))}"><input type="checkbox" data-ptog="${i}" ${p.enabled?"checked":""} aria-label="${esc(t("Turn on/off for {0}", profName(p,i)))}"><span></span></label>`:""}
+    </div>`;
   };
   $("#side").innerHTML = `
     <div class="brand">
@@ -1005,10 +1003,6 @@ function renderSide(){
       <img class="txt" src="${LOGO}" alt=""><div class="txt nm">MouseForge</div>
       <span class="sp txt"></span>
       <button class="btn ghost sm icon colbtn" data-act="collapse" title="${esc(t("Collapse sidebar"))}">${ic("panel","s14")}</button>
-    </div>
-    <div class="master ${on?"":"off"}" data-act="masterClick" title="${esc(t("Turn remapping on/off"))}">
-      <span class="st-dot"></span><span class="txt">${t("Remapping")}</span>${on?"":`<span class="state">${t("Paused")}</span>`}
-      <label class="sw sm"><input type="checkbox" id="masterSw" ${on?"checked":""} aria-label="${esc(t("Turn remapping on/off"))}"><span></span></label>
     </div>
     <div class="plist" id="plist">
       ${item({p:c.profiles[0],i:0})}
@@ -1028,6 +1022,8 @@ function renderTop(){
   let h = "";
   if (upd && upd.available && !updDismissed && c.updateCheck!==false)
     h += `<div class="upd">${ic("download","s14")}<span class="txt">${t("<b>MouseForge {0}</b> is available.", esc(upd.latest))}</span><button class="btn sm primary" data-act="updGo" ${updRunning?"disabled":""}>${t("Update now")}</button><button class="btn sm ghost icon" data-act="updLater" title="${esc(t("Later"))}">${ic("x","s14")}</button></div>`;
+  if (!c.enabled)
+    h += `<div class="upd paused-n">${ic("pause","s14")}<span class="txt">${t("Remapping is paused")}</span><button class="btn sm primary" data-act="resume">${t("Turn back on")}</button></div>`;
   if (active.exe){
     const i = active.profile < c.profiles.length ? active.profile : 0;
     h += `<div class="now" title="${esc(t("The app you used last. Its profile is the one in use."))}"><span class="live-dot"></span><span>${t("Now using")}</span><b>${esc(active.exe)}</b>`
@@ -1047,8 +1043,7 @@ function renderHead(){
   else meta = p.apps.map((a,i)=>`<span class="chip">${appIcon(a,a,16)}${esc(a)}<button class="x" data-rmapp="${i}" title="${esc(t("Remove"))}">${ic("x","s14")}</button></span>`).join("")
        + `<button class="chip add" data-act="addProgram" title="${esc(t("Add program"))}">${ic("plus","s14")}</button>`;
   $("#phead").innerHTML = `${profIcon(p,cur,40)}<div class="ttl"><div class="tl"><h1>${esc(profName(p,cur))}</h1>${badges}</div><div class="meta">${meta}</div></div>
-    <div class="acts"><button class="btn primary" data-act="detect">${ic("crosshair")}${t("Detect button")}</button>
-    <button class="btn icon" data-pmenu="${cur}" title="${esc(t("More options"))}">${ic("more")}</button></div>`;
+    <div class="acts"><button class="btn icon" data-pmenu="${cur}" title="${esc(t("More options"))}">${ic("more")}</button></div>`;
 }
 
 /* ---------- interactive mouse ---------- */
@@ -1105,7 +1100,7 @@ function renderTable(){
   if (filter==="custom" && !nCustom) filter = "all";
   const list = all.filter(tr => filter==="all" || findMap(p,tr));
   const seg = `<div class="seg"><button class="${filter==="all"?"sel":""}" data-filter="all">${t("All buttons")}</button><button class="${filter==="custom"?"sel":""}" data-filter="custom" ${nCustom?"":"disabled"}>${t("Customized")}<span class="n">${nCustom}</span></button></div>`;
-  $("#tableCard").innerHTML = `<div class="list-h"><h2>${t("Buttons")}</h2><span class="sp"></span>${seg}</div>
+  $("#tableCard").innerHTML = `<div class="list-h"><h2>${t("Buttons")}</h2><button class="btn primary sm" data-act="detect" title="${esc(t("Press a mouse button to find it in the list or add it"))}">${ic("crosshair","s14")}${t("Detect button")}</button><span class="sp"></span>${seg}</div>
     ${list.map(rowHTML).join("") || `<div class="empty">${t("No buttons match this filter.")}</div>`}`;
 }
 function rowHTML(tr){
@@ -1831,6 +1826,7 @@ document.addEventListener("click", e=>{
 
   const pm = tgt.closest("[data-pmenu]"); if (pm){ profileMenu(pm, +pm.dataset.pmenu); return; }
   const rmn = tgt.closest("[data-rmenu]"); if (rmn){ rowMenu(rmn, rmn.dataset.rmenu); return; }
+  if (tgt.closest(".pitem .sw")) return;
   const pr = tgt.closest("[data-prof]"); if (pr){ selectProfile(+pr.dataset.prof); return; }
   const fl = tgt.closest("[data-filter]"); if (fl){ filter = fl.dataset.filter; renderTable(); return; }
   const rm = tgt.closest("[data-rmapp]"); if (rm){ prof().apps.splice(+rm.dataset.rmapp,1); render(); save(t("App removed")); return; }
@@ -1838,7 +1834,7 @@ document.addEventListener("click", e=>{
   if (a && a.dataset.act){
     switch(a.dataset.act){
       case "collapse": setPref("collapsed", !ui().collapsed); renderSide(); break;
-      case "masterClick": if (!tgt.closest(".sw")) setMaster(!state.config.enabled); break;
+      case "resume": setMaster(true); break;
       case "search": searchOpen = !searchOpen || !!query; if (!searchOpen) query = ""; renderSide(); $("#search")?.focus(); break;
       case "addApp": openAddAppMenu(a); break;
       case "addProgram": openAppPicker(true); break;
@@ -1864,7 +1860,7 @@ document.addEventListener("contextmenu", e=>{
   if (row){ e.preventDefault(); rowMenu({x:e.clientX, y:e.clientY}, row.dataset.t); }
 });
 document.addEventListener("change", e=>{
-  if (e.target.id==="masterSw") setMaster(e.target.checked);
+  if (e.target.matches("[data-ptog]")){ const p = state.config.profiles[+e.target.dataset.ptog]; p.enabled = e.target.checked; render(); save(p.enabled?t("{0} is on", profName(p,+e.target.dataset.ptog)):t("{0} is off", profName(p,+e.target.dataset.ptog))); }
 });
 document.addEventListener("input", e=>{ if (e.target.id==="search"){ query = e.target.value; const pos = e.target.selectionStart; renderSide(); const s=$("#search"); s.focus(); s.setSelectionRange(pos,pos); } });
 document.addEventListener("mouseover", e=>{ const h = e.target.closest && e.target.closest(".mview .hs[data-t]"); if (h) showTip(h, e.clientX, e.clientY); });
@@ -1884,7 +1880,7 @@ document.addEventListener("keydown", e=>{
   }
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="f"){ e.preventDefault(); if (ui().collapsed || innerWidth<1100){ setPref("collapsed", false); } searchOpen = true; renderSide(); $("#search")?.focus(); }
   if ((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==="s"){ e.preventDefault(); if (ed && $("#edSave") && !$("#edSave").disabled) saveEditor(); }
-  if ((e.key==="Enter" || e.key===" ") && e.target.matches(".trow,[data-pmenu],.master")){ e.preventDefault(); e.target.click(); }
+  if ((e.key==="Enter" || e.key===" ") && e.target.matches(".trow,[data-pmenu],.pitem")){ e.preventDefault(); e.target.click(); }
 });
 
 /* =====================================================================
