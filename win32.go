@@ -12,6 +12,7 @@ var (
 	kernel32 = syscall.NewLazyDLL("kernel32.dll")
 	shell32  = syscall.NewLazyDLL("shell32.dll")
 	advapi32 = syscall.NewLazyDLL("advapi32.dll")
+	dwmapi   = syscall.NewLazyDLL("dwmapi.dll")
 
 	pSetWindowsHookExW         = user32.NewProc("SetWindowsHookExW")
 	pCallNextHookEx            = user32.NewProc("CallNextHookEx")
@@ -43,6 +44,9 @@ var (
 	pEnumWindows               = user32.NewProc("EnumWindows")
 	pIsWindowVisible           = user32.NewProc("IsWindowVisible")
 	pGetWindowTextLengthW      = user32.NewProc("GetWindowTextLengthW")
+	pGetWindow                 = user32.NewProc("GetWindow")
+	pGetWindowLongPtrW         = user32.NewProc("GetWindowLongPtrW")
+	pDwmGetWindowAttribute     = dwmapi.NewProc("DwmGetWindowAttribute")
 	pMessageBoxW               = user32.NewProc("MessageBoxW")
 	pGetModuleHandleW          = kernel32.NewProc("GetModuleHandleW")
 	pOpenProcess               = kernel32.NewProc("OpenProcess")

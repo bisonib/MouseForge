@@ -170,32 +170,74 @@ func openUI() {
 
 type appInfo struct {
 	Exe   string `json:"exe"`
+	Title string `json:"title"` // title of one of its windows, to help recognise it
 	Count int    `json:"count"`
 }
 
-var enumCB = syscall.NewCallback(func(hwnd, lparam uintptr) uintptr {
-	set := (*map[string]int)(unsafe.Pointer(lparam))
+// isTaskbarWindow: roughly the windows that get a button on the taskbar
+// (visible, has a title, not owned by another window, not a tool window, not hidden by Windows).
+func isTaskbarWindow(hwnd uintptr) bool {
+	const GW_OWNER, GWL_EXSTYLE = 4, ^uintptr(19) // GWL_EXSTYLE = -20
+	const WS_EX_TOOLWINDOW, WS_EX_APPWINDOW = 0x80, 0x40000
+	const DWMWA_CLOAKED = 14
 	if v, _, _ := pIsWindowVisible.Call(hwnd); v == 0 {
-		return 1
+		return false
 	}
 	if n, _, _ := pGetWindowTextLengthW.Call(hwnd); n == 0 {
+		return false
+	}
+	ex, _, _ := pGetWindowLongPtrW.Call(hwnd, GWL_EXSTYLE)
+	if ex&WS_EX_APPWINDOW == 0 {
+		if owner, _, _ := pGetWindow.Call(hwnd, GW_OWNER); owner != 0 {
+			return false
+		}
+		if ex&WS_EX_TOOLWINDOW != 0 {
+			return false
+		}
+	}
+	if pDwmGetWindowAttribute.Find() == nil {
+		var cloaked uint32
+		if r, _, _ := pDwmGetWindowAttribute.Call(hwnd, DWMWA_CLOAKED, uintptr(unsafe.Pointer(&cloaked)), 4); r == 0 && cloaked != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+func windowTitle(hwnd uintptr) string {
+	buf := make([]uint16, 256)
+	n, _, _ := pGetWindowTextW.Call(hwnd, uintptr(unsafe.Pointer(&buf[0])), uintptr(len(buf)))
+	return syscall.UTF16ToString(buf[:n])
+}
+
+var enumCB = syscall.NewCallback(func(hwnd, lparam uintptr) uintptr {
+	set := (*map[string]*appInfo)(unsafe.Pointer(lparam))
+	if !isTaskbarWindow(hwnd) {
+		return 1
+	}
+	if isOurWindow(hwnd) {
 		return 1
 	}
 	if exe := exeOfWindow(hwnd); exe != "" {
-		(*set)[exe]++
+		a := (*set)[exe]
+		if a == nil {
+			a = &appInfo{Exe: exe, Title: windowTitle(hwnd)}
+			(*set)[exe] = a
+		}
+		a.Count++
 	}
 	return 1
 })
 
 func runningApps() []appInfo {
-	set := map[string]int{}
+	set := map[string]*appInfo{}
 	pEnumWindows.Call(enumCB, uintptr(unsafe.Pointer(&set)))
 	self := strings.ToLower(exeName())
-	skip := map[string]bool{self: true, "textinputhost.exe": true, "applicationframehost.exe": true, "systemsettings.exe": false}
-	var out []appInfo
+	skip := map[string]bool{self: true, "textinputhost.exe": true, "applicationframehost.exe": true}
+	out := []appInfo{}
 	for k, v := range set {
 		if !skip[k] {
-			out = append(out, appInfo{k, v})
+			out = append(out, *v)
 		}
 	}
 	sort.Slice(out, func(i, j int) bool { return out[i].Exe < out[j].Exe })

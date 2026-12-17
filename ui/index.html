@@ -41,6 +41,22 @@ select option{background:#121318}
 .prof.disabled{opacity:.45}
 .addp{margin-top:6px;padding:9px 10px;border-radius:10px;color:var(--muted);text-align:left;border:1px dashed var(--border)}
 .addp:hover{color:var(--text);border-color:var(--accent)}
+.addwrap{position:relative}
+.addwrap .addp{width:100%;display:flex;align-items:center}
+.addwrap .addp .caret{margin-left:auto;font-size:10px;opacity:.7}
+.appmenu{position:absolute;left:0;top:calc(100% + 6px);width:340px;max-width:calc(100vw - 30px);background:var(--panel);border:1px solid var(--border);border-radius:12px;box-shadow:0 20px 60px #000c;z-index:40;padding:6px;display:none}
+.appmenu.show{display:block;animation:fade .12s}
+.appmenu .mh2{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:6px 8px 6px}
+.appmenu .list{max-height:320px;overflow:auto;display:flex;flex-direction:column;gap:2px}
+.appmenu .mi{display:flex;align-items:center;gap:10px;padding:7px 8px;border-radius:8px;text-align:left;width:100%}
+.appmenu .mi:hover{background:var(--card2)}
+.appmenu .mi .av{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;flex:none}
+.appmenu .mi .tx{min-width:0;flex:1}
+.appmenu .mi .tx b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appmenu .mi .tx small{display:block;color:var(--muted);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appmenu .mi .tag{font-size:10.5px;padding:2px 7px;border-radius:999px;background:#2a2d3a;color:var(--muted);flex:none}
+.appmenu .sep{height:1px;background:var(--border);margin:6px 4px}
+.appmenu .empty{padding:10px 8px;color:var(--muted);font-size:12.5px}
 .side-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--border)}
 .side-foot button{width:100%;text-align:left;padding:9px 10px;border-radius:10px;color:var(--muted);display:flex;gap:10px;align-items:center}
 .side-foot button:hover{background:#1e2028;color:var(--text)}
@@ -206,9 +222,12 @@ main{overflow:auto;padding:26px 32px 40px}
       <div><b data-i18n="Remapping">Remapping</b><div class="st" id="masterSt">On</div></div>
       <label class="sw"><input type="checkbox" id="masterSw"><span></span></label>
     </div>
-    <div class="label" data-i18n="Profiles">Profiles</div>
+    <div class="label" data-i18n="Apps">Apps</div>
     <div id="profiles"></div>
-    <button class="addp" id="addProfileBtn" data-i18n="＋ New app profile">＋ New app profile</button>
+    <div class="addwrap">
+      <button class="addp" id="addProfileBtn"><span data-i18n="＋ New app">＋ New app</span><span class="caret">▼</span></button>
+      <div class="appmenu" id="appMenu"></div>
+    </div>
     <div class="side-foot">
       <button id="settingsBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="Settings & help">Settings &amp; help</span></button>
       <div class="langseg"><button data-lang="en">English</button><button data-lang="pt">Português</button></div>
@@ -254,7 +273,7 @@ main{overflow:auto;padding:26px 32px 40px}
 
 <!-- app picker -->
 <div class="ov" id="appOv"><div class="modal">
-  <div class="mh"><h3 id="appTitle">New app profile</h3><button class="iconbtn" data-close>✕</button></div>
+  <div class="mh"><h3 id="appTitle">New app</h3><button class="iconbtn" data-close>✕</button></div>
   <div class="mb" id="appBody"></div>
   <div class="mf"><span class="sp"></span><button class="btn" data-close data-i18n="Cancel">Cancel</button><button class="btn primary" id="appSave">Create</button></div>
 </div></div>
@@ -275,7 +294,7 @@ const MOCK = location.protocol === "file:";
 // ---------- language ----------
 // English text is the key; PT holds the Brazilian Portuguese version. {0},{1} = values filled in.
 const PT = {
-  "Remapping":"Remapeamento", "Profiles":"Perfis", "＋ New app profile":"＋ Novo perfil de app", "Settings & help":"Configurações e ajuda",
+  "Remapping":"Remapeamento", "Apps":"Apps", "＋ New app":"＋ Novo app", "Settings & help":"Configurações e ajuda",
   "Remapping is paused. Your mouse works normally until you turn it back on.":"O remapeamento está pausado. Seu mouse funciona normalmente até você ligar de novo.",
   "Turn on":"Ligar", "Mouse buttons":"Botões do mouse", "Extra buttons & keys":"Botões extras e teclas",
   "Side buttons on Razer/MMO mice, or any key or key combo.":"Botões laterais de mouses Razer/MMO, ou qualquer tecla ou combinação.",
@@ -343,7 +362,9 @@ const PT = {
   "Press keys… (Esc cancels)":"Aperte as teclas… (Esc cancela)", "Press the mouse button now…":"Aperte o botão do mouse agora…",
   "Waiting… (Esc or click to cancel. Left click is never captured.)":"Esperando… (Esc ou clique para cancelar. O clique esquerdo nunca é capturado.)",
   // app picker
-  "Add apps to “{0}”":"Adicionar apps a “{0}”", "New app profile":"Novo perfil de app", "Add":"Adicionar", "Create":"Criar", "Profile name":"Nome do perfil",
+  "Add apps to “{0}”":"Adicionar apps a “{0}”", "New app":"Novo app",
+  "Open on your taskbar":"Abertos na barra de tarefas", "Already added":"Já adicionado", "App added":"App adicionado",
+  "Other program (type its name)…":"Outro programa (digitar o nome)…", "Open the app first, then come back here.":"Abra o app primeiro e depois volte aqui.", "Add":"Adicionar", "Create":"Criar", "Profile name":"Nome do perfil",
   "e.g. FlexiSIGN, Photoshop, Games":"ex.: FlexiSIGN, Photoshop, Jogos", "Pick from apps that are open right now":"Escolha entre os apps abertos agora", "Loading…":"Carregando…",
   "…or type the program's .exe name":"…ou digite o nome .exe do programa", "e.g. photoshop.exe":"ex.: photoshop.exe",
   "Tip: to find an app's exe name, open Task Manager → right-click the app → “Go to details”.":"Dica: para achar o nome .exe de um app, abra o Gerenciador de Tarefas → botão direito no app → “Ir para detalhes”.",
@@ -432,7 +453,7 @@ const mockState = {config:{enabled:true,language:new URLSearchParams(location.se
 async function api(path, body){
   if (MOCK){
     if (path==="state") return JSON.parse(JSON.stringify(mockState));
-    if (path==="apps") return [{exe:"chrome.exe"},{exe:"explorer.exe"},{exe:"flexisign.exe"},{exe:"photoshop.exe"}];
+    if (path==="apps") return [{exe:"chrome.exe",title:"New Tab - Google Chrome"},{exe:"explorer.exe",title:"Downloads"},{exe:"flexisign.exe",title:"FlexiSIGN-PRO 12 - Untitled"},{exe:"photoshop.exe",title:"Adobe Photoshop 2026"},{exe:"spotify.exe",title:"Spotify Premium"}];
     if (path==="learn") return {status:"waiting",result:""};
     if (path==="active") return {exe:"chrome.exe",profile:2};
     return {ok:true};
@@ -634,7 +655,7 @@ document.addEventListener("mouseover", e=>{
   if (tr){ const i = SPOTS.findIndex(s=>s.t===tr); if (i>=0) document.querySelectorAll(`#mapSec [data-spot="${i}"],#mapSec [data-lead="${i}"]`).forEach(x=>x.classList.add("hl")); }
 });
 $("#resumeBtn").onclick = ()=>{ state.config.enabled=true; render(); save(t("Remapping on")); };
-$("#addProfileBtn").onclick = ()=>openAppPicker(false);
+$("#addProfileBtn").onclick = e=>{ e.stopPropagation(); $("#appMenu").classList.contains("show") ? closeAppMenu() : openAppMenu(); };
 $("#addExtraBtn").onclick = ()=>openEditor(null);
 $("#settingsBtn").onclick = openSettings;
 document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !learning) closeModals(); });
@@ -818,7 +839,7 @@ $("#edTest").onclick = async ()=>{
 let picker = null;
 async function openAppPicker(addToCurrent, preselect){
   picker = {add:addToCurrent, sel:new Set(preselect?[preselect]:[])};
-  $("#appTitle").textContent = addToCurrent ? t("Add apps to “{0}”", prof().name) : t("New app profile");
+  $("#appTitle").textContent = addToCurrent ? t("Add apps to “{0}”", prof().name) : t("New app");
   $("#appSave").textContent = addToCurrent ? t("Add") : t("Create");
   $("#appBody").innerHTML = (addToCurrent?"":`<div class="field"><label>${t("Profile name")}</label><input id="pName" placeholder="${esc(t("e.g. FlexiSIGN, Photoshop, Games"))}"></div>`) +
     `<div class="field"><label>${t("Pick from apps that are open right now")}</label><div class="applist" id="appList"><div class="empty">${t("Loading…")}</div></div></div>
@@ -848,6 +869,38 @@ $("#appSave").onclick = ()=>{
   cur = state.config.profiles.length-1;
   closeModals(); render(); save(t("Profile created"));
 };
+
+// ---------- "New app" dropdown: programs open on the taskbar ----------
+function profileOfExe(exe){ return state.config.profiles.findIndex((p,i)=>i>0 && p.apps.some(a=>a.trim().toLowerCase()===exe)); }
+function closeAppMenu(){ $("#appMenu").classList.remove("show"); }
+async function openAppMenu(){
+  const m = $("#appMenu");
+  m.innerHTML = `<div class="mh2">${t("Open on your taskbar")}</div><div class="list"><div class="empty">${t("Loading…")}</div></div>`;
+  m.classList.add("show");
+  const apps = await api("apps").catch(()=>[]);
+  if (!m.classList.contains("show")) return;
+  const items = apps.map(a=>{
+    const have = profileOfExe(a.exe);
+    const title = a.title && a.title.toLowerCase()!==a.exe ? a.title : niceName(a.exe);
+    return `<button class="mi" data-newapp="${esc(a.exe)}"><span class="av" ${avatar(a.exe)}>${esc(a.exe[0].toUpperCase())}</span><span class="tx"><b>${esc(title)}</b><small>${esc(a.exe)}</small></span>${have>0?`<span class="tag">${t("Already added")}</span>`:""}</button>`;
+  }).join("");
+  m.querySelector(".list").innerHTML = items || `<div class="empty">${t("No windows found.")} ${t("Open the app first, then come back here.")}</div>`;
+  m.insertAdjacentHTML("beforeend", `<div class="sep"></div><button class="mi" data-otherapp><span class="av" style="background:#2a2d3a;color:var(--muted)">✎</span><span class="tx"><b>${t("Other program (type its name)…")}</b></span></button>`);
+}
+function addAppFromMenu(exe){
+  closeAppMenu();
+  const have = profileOfExe(exe);
+  if (have > 0){ cur = have; render(); return; }
+  state.config.profiles.push({id:"p"+Date.now(), name:niceName(exe), apps:[exe], enabled:true, mappings:[]});
+  cur = state.config.profiles.length-1;
+  render(); save(t("App added"));
+}
+document.addEventListener("click", e=>{
+  const na = e.target.closest("[data-newapp]"); if (na){ addAppFromMenu(na.dataset.newapp); return; }
+  if (e.target.closest("[data-otherapp]")){ closeAppMenu(); openAppPicker(false); return; }
+  if (!e.target.closest("#appMenu,#addProfileBtn")) closeAppMenu();
+}, true);
+document.addEventListener("keydown", e=>{ if(e.key==="Escape") closeAppMenu(); });
 
 // ---------- which app is in use ----------
 let active = {exe:"", profile:0};
