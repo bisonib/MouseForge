@@ -1,0 +1,268 @@
+//go:build windows
+
+package main
+
+import (
+	"crypto/rand"
+	_ "embed"
+	"encoding/hex"
+	"encoding/json"
+	"net"
+	"net/http"
+	"os"
+	"sort"
+	"strings"
+	"syscall"
+	"time"
+	"unsafe"
+)
+
+//go:embed ui/index.html
+var indexHTML []byte
+
+//go:embed assets/icon.ico
+var iconOn []byte
+
+//go:embed assets/icon.png
+var iconPNG []byte
+
+//go:embed assets/icon_off.ico
+var iconOff []byte
+
+// appVersion is replaced by the real version number when GitHub builds a release.
+var appVersion = "1.5.0"
+
+var uiURL string
+
+func startServer() error {
+	b := make([]byte, 16)
+	rand.Read(b)
+	token := hex.EncodeToString(b)
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return err
+	}
+	prefix := "/" + token + "/"
+	uiURL = "http://" + ln.Addr().String() + prefix
+
+	mux := http.NewServeMux()
+	writeJSON := func(w http.ResponseWriter, v any) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-store")
+		json.NewEncoder(w).Encode(v)
+	}
+	readJSON := func(r *http.Request, v any) error {
+		return json.NewDecoder(http.MaxBytesReader(nil, r.Body, 4<<20)).Decode(v)
+	}
+
+	mux.HandleFunc(prefix, func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != prefix {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		w.Write(indexHTML)
+	})
+	mux.HandleFunc(prefix+"icon.png", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "image/png")
+		w.Write(iconPNG)
+	})
+	mux.HandleFunc(prefix+"api/state", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{"config": getConfig(), "startup": startupEnabled(), "version": appVersion, "repo": repoURL})
+	})
+	mux.HandleFunc(prefix+"api/config", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST only", 405)
+			return
+		}
+		var c Config
+		if err := readJSON(r, &c); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		if err := setConfig(c, true); err != nil {
+			http.Error(w, err.Error(), 500)
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true})
+	})
+	mux.HandleFunc(prefix+"api/learn/start", func(w http.ResponseWriter, r *http.Request) {
+		var req struct{ Mode string }
+		readJSON(r, &req)
+		if req.Mode != "keys" {
+			req.Mode = "trigger"
+		}
+		startLearn(req.Mode)
+		writeJSON(w, map[string]any{"ok": true})
+	})
+	mux.HandleFunc(prefix+"api/learn/cancel", func(w http.ResponseWriter, r *http.Request) {
+		cancelLearn()
+		writeJSON(w, map[string]any{"ok": true})
+	})
+	mux.HandleFunc(prefix+"api/learn", func(w http.ResponseWriter, r *http.Request) {
+		st, res := learnSnapshot()
+		writeJSON(w, map[string]any{"status": st, "result": res})
+	})
+	mux.HandleFunc(prefix+"api/active", func(w http.ResponseWriter, r *http.Request) {
+		exe, idx := activeApp()
+		writeJSON(w, map[string]any{"exe": exe, "profile": idx})
+	})
+	mux.HandleFunc(prefix+"api/update", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, checkForUpdate())
+	})
+	mux.HandleFunc(prefix+"api/open", func(w http.ResponseWriter, r *http.Request) {
+		var req struct{ URL string }
+		readJSON(r, &req)
+		writeJSON(w, map[string]any{"ok": openProjectPage(req.URL)})
+	})
+	mux.HandleFunc(prefix+"api/apps", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, runningApps())
+	})
+	mux.HandleFunc(prefix+"api/startup", func(w http.ResponseWriter, r *http.Request) {
+		var req struct{ Enabled bool }
+		readJSON(r, &req)
+		setStartup(req.Enabled)
+		writeJSON(w, map[string]any{"startup": startupEnabled()})
+	})
+	mux.HandleFunc(prefix+"api/test", func(w http.ResponseWriter, r *http.Request) {
+		var m Mapping
+		if err := readJSON(r, &m); err != nil {
+			http.Error(w, err.Error(), 400)
+			return
+		}
+		go func() {
+			time.Sleep(2 * time.Second)
+			mm := m
+			mm.Mode = "tap"
+			enqueue(&mm, "tap")
+		}()
+		writeJSON(w, map[string]any{"ok": true})
+	})
+	mux.HandleFunc(prefix+"api/quit", func(w http.ResponseWriter, r *http.Request) {
+		writeJSON(w, map[string]any{"ok": true})
+		go func() {
+			time.Sleep(200 * time.Millisecond)
+			pPostMessageW.Call(trayHwnd, WM_CLOSE, 0, 0)
+		}()
+	})
+
+	srv := &http.Server{Handler: mux, ReadHeaderTimeout: 10 * time.Second}
+	go srv.Serve(ln)
+	return nil
+}
+
+// openUI focuses the settings window if it's open, otherwise opens it
+// as a standalone app window using Microsoft Edge (built into Windows 11).
+func openUI() {
+	if h, _, _ := pFindWindowW.Call(0, uintptr(unsafe.Pointer(utf16Ptr("MouseForge")))); h != 0 {
+		if ic, _, _ := pIsIconic.Call(h); ic != 0 {
+			pShowWindow.Call(h, 9) // SW_RESTORE
+		}
+		pSetForegroundWindow.Call(h)
+		return
+	}
+	args := "--app=" + uiURL + " --window-size=1180,800 --no-first-run --no-default-browser-check"
+	if !shellExecute("msedge.exe", args) {
+		shellExecute(uiURL, "")
+	}
+}
+
+type appInfo struct {
+	Exe   string `json:"exe"`
+	Count int    `json:"count"`
+}
+
+var enumCB = syscall.NewCallback(func(hwnd, lparam uintptr) uintptr {
+	set := (*map[string]int)(unsafe.Pointer(lparam))
+	if v, _, _ := pIsWindowVisible.Call(hwnd); v == 0 {
+		return 1
+	}
+	if n, _, _ := pGetWindowTextLengthW.Call(hwnd); n == 0 {
+		return 1
+	}
+	if exe := exeOfWindow(hwnd); exe != "" {
+		(*set)[exe]++
+	}
+	return 1
+})
+
+func runningApps() []appInfo {
+	set := map[string]int{}
+	pEnumWindows.Call(enumCB, uintptr(unsafe.Pointer(&set)))
+	self := strings.ToLower(exeName())
+	skip := map[string]bool{self: true, "textinputhost.exe": true, "applicationframehost.exe": true, "systemsettings.exe": false}
+	var out []appInfo
+	for k, v := range set {
+		if !skip[k] {
+			out = append(out, appInfo{k, v})
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Exe < out[j].Exe })
+	return out
+}
+
+func exeName() string {
+	p, _ := os.Executable()
+	i := strings.LastIndexAny(p, `\/`)
+	return p[i+1:]
+}
+
+// ---- Start with Windows (HKCU\...\Run) ----
+
+const runKey = `Software\Microsoft\Windows\CurrentVersion\Run`
+
+func openRunKey() uintptr {
+	const HKCU, KEY_ALL = 0x80000001, 0xF003F
+	var h uintptr
+	r, _, _ := pRegOpenKeyExW.Call(HKCU, uintptr(unsafe.Pointer(utf16Ptr(runKey))), 0, KEY_ALL, uintptr(unsafe.Pointer(&h)))
+	if r != 0 {
+		return 0
+	}
+	return h
+}
+
+// migrateStartup replaces the old "ButtonForge" start-with-Windows entry with the new one.
+func migrateStartup() {
+	h := openRunKey()
+	if h == 0 {
+		return
+	}
+	old := utf16Ptr("ButtonForge")
+	var size uint32
+	r, _, _ := pRegQueryValueExW.Call(h, uintptr(unsafe.Pointer(old)), 0, 0, 0, uintptr(unsafe.Pointer(&size)))
+	if r == 0 {
+		pRegDeleteValueW.Call(h, uintptr(unsafe.Pointer(old)))
+	}
+	pRegCloseKey.Call(h)
+	if r == 0 {
+		setStartup(true)
+	}
+}
+
+func startupEnabled() bool {
+	h := openRunKey()
+	if h == 0 {
+		return false
+	}
+	defer pRegCloseKey.Call(h)
+	var size uint32
+	r, _, _ := pRegQueryValueExW.Call(h, uintptr(unsafe.Pointer(utf16Ptr("MouseForge"))), 0, 0, 0, uintptr(unsafe.Pointer(&size)))
+	return r == 0
+}
+
+func setStartup(on bool) {
+	h := openRunKey()
+	if h == 0 {
+		return
+	}
+	defer pRegCloseKey.Call(h)
+	name := utf16Ptr("MouseForge")
+	if !on {
+		pRegDeleteValueW.Call(h, uintptr(unsafe.Pointer(name)))
+		return
+	}
+	exe, _ := os.Executable()
+	val := syscall.StringToUTF16(`"` + exe + `" --tray`)
+	pRegSetValueExW.Call(h, uintptr(unsafe.Pointer(name)), 0, 1 /*REG_SZ*/, uintptr(unsafe.Pointer(&val[0])), uintptr(len(val)*2))
+}

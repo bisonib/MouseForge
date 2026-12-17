@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MouseForge</title>
+<link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{
+  --bg:#0f1014; --side:#15161c; --panel:#1a1b22; --card:#20222b; --card2:#262833;
+  --border:#2b2e3a; --text:#e9eaf0; --muted:#9298ab; --dim:#6b7085;
+  --accent:#7c5cff; --accent2:#3b8cff; --grad:linear-gradient(135deg,#7c5cff,#3b8cff);
+  --ok:#3ccf8e; --warn:#f5b84b; --danger:#ff5d6c; --radius:14px;
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
+input,textarea,select{font:inherit;color:var(--text);background:#121318;border:1px solid var(--border);border-radius:10px;padding:9px 12px;outline:none;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+select option{background:#121318}
+::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#2c2f3b;border-radius:10px;border:3px solid transparent;background-clip:content-box}
+
+.app{display:grid;grid-template-columns:260px 1fr;height:100vh}
+/* sidebar */
+.side{background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 14px;gap:6px;min-height:0}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;padding:4px 8px 14px}
+.brand .logo{width:34px;height:34px;border-radius:10px;background:var(--grad);display:grid;place-items:center;box-shadow:0 6px 20px #7c5cff44}
+.master{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:11px 12px;margin-bottom:12px}
+.master .st{font-size:12px;color:var(--muted)}
+.master.off{border-color:#5a3540}
+.label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);padding:8px 10px 4px}
+#profiles{display:flex;flex-direction:column;gap:2px;overflow:auto;min-height:0}
+.prof{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;text-align:left;width:100%}
+.prof:hover{background:#1e2028}
+.prof.sel{background:#252737}
+.prof .av{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+.prof .nm{flex:1;min-width:0}
+.prof .nm b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof .nm small{color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.prof.disabled{opacity:.45}
+.addp{margin-top:6px;padding:9px 10px;border-radius:10px;color:var(--muted);text-align:left;border:1px dashed var(--border)}
+.addp:hover{color:var(--text);border-color:var(--accent)}
+.side-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--border)}
+.side-foot button{width:100%;text-align:left;padding:9px 10px;border-radius:10px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.side-foot button:hover{background:#1e2028;color:var(--text)}
+
+/* main */
+main{overflow:auto;padding:26px 32px 40px}
+.phead{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.phead h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.01em}
+.phead .sub{color:var(--muted);margin-top:6px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.phead .grow{flex:1;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--border);padding:4px 10px;border-radius:999px;font-size:12px}
+.chip button{color:var(--dim);font-size:14px;line-height:1}
+.chip button:hover{color:var(--danger)}
+.chip.add{border-style:dashed;color:var(--muted)}
+.chip.add:hover{border-color:var(--accent);color:var(--text)}
+.btn{background:var(--card);border:1px solid var(--border);padding:8px 14px;border-radius:10px;font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{background:var(--card2)}
+.btn.primary{background:var(--grad);border:none;color:#fff;box-shadow:0 4px 18px #5b6cff40}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:none;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--card)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:6px 10px;font-size:13px}
+
+.layout{display:block}
+@media (max-width:1000px){.layout{grid-template-columns:1fr}.mousebox{display:none}}
+.mousebox{position:sticky;top:0;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:18px;text-align:center}
+.mousebox svg{width:100%;max-width:240px}
+.mousebox .hint{color:var(--muted);font-size:12px;margin-top:8px}
+
+.sec{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:6px;margin-bottom:18px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 8px}
+.sec-h h2{margin:0;font-size:15px}
+.sec-h p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.row{display:grid;grid-template-columns:190px 22px 1fr auto;align-items:center;gap:12px;padding:11px 12px;border-radius:11px;cursor:pointer}
+.row:hover,.row.hl{background:#22242e}
+.trig{display:flex;align-items:center;gap:10px;min-width:0}
+.trig .ic{width:32px;height:32px;border-radius:9px;background:#272a36;display:grid;place-items:center;flex:none;color:#b9b2ff}
+.trig b{font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trig small{color:var(--dim);font-size:11.5px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arrow{color:var(--dim)}
+.act{min-width:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.act .none{color:var(--dim)}
+.act .inh{color:var(--dim);font-style:italic}
+.act .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.kc{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.key{background:#2d3040;border:1px solid #3b3f52;border-bottom-width:2px;border-radius:6px;padding:2px 7px;font-size:12px;font-family:"Cascadia Mono",Consolas,monospace;color:#e3e4ff}
+.badge{font-size:11px;padding:2px 8px;border-radius:999px;background:#2a2d3a;color:var(--muted)}
+.badge.hold{background:#1d3b33;color:#6fe0b2}
+.badge.kind{background:#2c2550;color:#c3b6ff}
+.row.off .act{opacity:.45}
+.tools{display:flex;align-items:center;gap:6px}
+
+/* switch */
+.sw{position:relative;width:38px;height:22px;flex:none;display:inline-block}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#3a3d4b;border-radius:999px;transition:.2s}
+.sw span:after{content:"";position:absolute;width:16px;height:16px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}
+.sw input:checked+span:after{transform:translateX(16px)}
+
+.empty{color:var(--muted);padding:6px 12px 16px;font-size:13px}
+
+/* modal */
+.ov{position:fixed;inset:0;background:#05060acc;backdrop-filter:blur(4px);display:none;align-items:center;justify-content:center;z-index:50;padding:20px}
+.ov.show{display:flex;animation:fade .15s}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.modal{background:var(--panel);border:1px solid var(--border);border-radius:18px;width:min(640px,100%);max-height:calc(100vh - 40px);display:flex;flex-direction:column;box-shadow:0 30px 80px #000a}
+.mh{padding:18px 22px 6px;display:flex;align-items:center;gap:12px}
+.mh h3{margin:0;font-size:18px;flex:1}
+.mb{padding:10px 22px 18px;overflow:auto}
+.mf{padding:14px 22px;border-top:1px solid var(--border);display:flex;gap:8px;align-items:center}
+.mf .sp{flex:1}
+.field{margin-top:14px}
+.field>label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:6px;font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tile{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;text-align:left;display:flex;gap:10px;align-items:center}
+.tile:hover{border-color:#4a4f66}
+.tile.sel{border-color:var(--accent);background:#272447;box-shadow:0 0 0 1px var(--accent) inset}
+.tile .ti{font-size:17px;width:22px;text-align:center}
+.tile b{font-size:13px;display:block}
+.tile small{font-size:11px;color:var(--muted)}
+.inline{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;background:#121318;border:1px solid var(--border);border-radius:10px;padding:3px}
+.seg button{padding:6px 12px;border-radius:8px;color:var(--muted);font-size:13px}
+.seg button.sel{background:var(--card2);color:var(--text)}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.quick button{font-size:12px;background:var(--card);border:1px solid var(--border);padding:4px 9px;border-radius:999px;color:var(--muted)}
+.quick button:hover{color:var(--text);border-color:#4a4f66}
+.learn{border:1.5px dashed #4a4f66;border-radius:14px;padding:18px;text-align:center;background:#16171d}
+.learn.wait{border-color:var(--accent);background:#1c1a33;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{background:#221f40}}
+.learn .big{font-size:16px;font-weight:600;margin-bottom:4px}
+.learn p{color:var(--muted);margin:4px 0 12px;font-size:12.5px}
+.steps{display:flex;flex-direction:column;gap:6px}
+.step{display:grid;grid-template-columns:28px 130px 1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:6px 8px}
+.step .n{color:var(--dim);font-size:12px;text-align:center}
+.step select,.step input{padding:6px 9px}
+.iconbtn{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;color:var(--muted)}
+.iconbtn:hover{background:var(--card2);color:var(--text)}
+.note{background:#2a2415;border:1px solid #4d3f1d;color:#f3d79b;border-radius:10px;padding:10px 12px;font-size:12.5px;margin-top:12px}
+.note.info{background:#16233a;border-color:#264169;color:#a9c8ff}
+.applist{display:flex;flex-direction:column;gap:4px;max-height:280px;overflow:auto;margin-top:6px}
+.appitem{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:9px;background:var(--card);border:1px solid transparent;text-align:left;width:100%}
+.appitem:hover{border-color:#4a4f66}
+.appitem.sel{border-color:var(--accent);background:#272447}
+.appitem .av{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px}
+.setrow{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.setrow:last-child{border:none}
+.setrow div{flex:1}
+.setrow small{color:var(--muted);display:block;margin-top:2px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);background:#252737;border:1px solid var(--border);padding:10px 16px;border-radius:12px;opacity:0;transition:.25s;pointer-events:none;z-index:99;box-shadow:0 10px 30px #0008}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.banner{background:#3a1f26;border:1px solid #6a2e3a;color:#ffc2c9;padding:10px 14px;border-radius:12px;margin-bottom:18px;display:none;align-items:center;gap:12px}
+.banner.show{display:flex}
+.banner .sp{flex:1}
+
+/* mouse map */
+.map{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:14px 18px 16px;margin-bottom:22px;
+  background-image:radial-gradient(#2a2d38 1px,transparent 1px);background-size:22px 22px}
+.map-h{display:flex;align-items:center;gap:12px}
+.map-h h2{margin:0;font-size:15px}
+.map-h p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.map-h .grow{flex:1}
+.map svg{width:100%;display:block;max-height:470px}
+.mbody{fill:#17181e;stroke:#4a4e5e;stroke-width:2}
+.mpart{fill:#1d1f27;stroke:#4a4e5e;stroke-width:1.6}
+.mbtn{fill:#20222b;stroke:#5a5f72;stroke-width:1.6;cursor:pointer;transition:fill .15s}
+.mbtn.set{fill:#3a2f78;stroke:#9b85ff}
+.mbtn.inh{fill:#2a2840}
+.mbtn.hl,.mbtn:hover{fill:#5a46c8;stroke:#c8bbff}
+.lead{stroke:#5a5f72;stroke-width:1.2;fill:none;transition:stroke .15s}
+.lead.hl{stroke:#9b85ff;stroke-width:2}
+.ldot{fill:#5a5f72}
+.lbl{cursor:pointer}
+.lbl .n{fill:#8d93a8;font-size:12px}
+.lbl .a{fill:#e9eaf0;font-size:14.5px;font-weight:600}
+.lbl .a.set{fill:#b8a9ff}
+.lbl .a.inh{fill:#8d93a8;font-style:italic;font-weight:500}
+.lbl .a.empty{fill:#5d6275;font-weight:500}
+.lbl .a.off{fill:#6b7085;text-decoration:line-through}
+.lbl:hover .a,.lbl.hl .a{fill:#fff}
+.lbl:hover .n,.lbl.hl .n{fill:#c8bbff}
+.nowbar{display:flex;align-items:center;gap:10px;background:#15241f;border:1px solid #24493b;color:#bfeedd;border-radius:12px;padding:9px 14px;margin-bottom:18px;font-size:13px}
+.nowbar .dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px #3ccf8e33;animation:blink 2s infinite}
+@keyframes blink{50%{box-shadow:0 0 0 7px #3ccf8e11}}
+.nowbar .sp{flex:1}
+.nowbar b{color:#fff}
+.inuse{font-size:10.5px;font-weight:700;color:#0f2a20;background:var(--ok);border-radius:999px;padding:1px 7px;margin-left:6px;vertical-align:1px}
+.updbar{display:flex;align-items:center;gap:10px;background:#211c3d;border:1px solid #4a3f8f;color:#d9d1ff;border-radius:12px;padding:9px 14px;margin-bottom:12px;font-size:13px}
+.updbar .sp{flex:1}
+.updbar b{color:#fff}
+.langseg{display:flex;gap:4px;margin-top:6px;padding:0 4px}
+.langseg button{flex:1;padding:6px 0;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--border)}
+.langseg button.sel{background:#272447;border-color:var(--accent);color:var(--text)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><img src="icon.png" width="36" height="36" alt="" style="border-radius:10px;box-shadow:0 6px 20px #7c5cff44">MouseForge</div>
+    <div class="master" id="master">
+      <div><b data-i18n="Remapping">Remapping</b><div class="st" id="masterSt">On</div></div>
+      <label class="sw"><input type="checkbox" id="masterSw"><span></span></label>
+    </div>
+    <div class="label" data-i18n="Profiles">Profiles</div>
+    <div id="profiles"></div>
+    <button class="addp" id="addProfileBtn" data-i18n="＋ New app profile">＋ New app profile</button>
+    <div class="side-foot">
+      <button id="settingsBtn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span data-i18n="Settings & help">Settings &amp; help</span></button>
+      <div class="langseg"><button data-lang="en">English</button><button data-lang="pt">Português</button></div>
+    </div>
+  </aside>
+
+  <main>
+    <div class="banner" id="pausedBanner"><span>⏸</span><span class="sp" data-i18n="Remapping is paused. Your mouse works normally until you turn it back on.">Remapping is paused.</span><button class="btn sm" id="resumeBtn" data-i18n="Turn on">Turn on</button></div>
+    <div class="updbar" id="updbar" style="display:none"></div>
+    <div class="nowbar" id="nowbar" style="display:none"></div>
+    <div class="phead" id="phead"></div>
+    <div class="map" id="mapSec"></div>
+    <div class="layout">
+      <div>
+        <div class="sec">
+          <div class="sec-h"><div><h2 data-i18n="Mouse buttons">Mouse buttons</h2><p id="stdHint">The standard buttons Windows knows about.</p></div></div>
+          <div id="stdRows"></div>
+        </div>
+        <div class="sec">
+          <div class="sec-h">
+            <div><h2 data-i18n="Extra buttons & keys">Extra buttons &amp; keys</h2><p data-i18n="Side buttons on Razer/MMO mice, or any key or key combo.">Side buttons on Razer/MMO mice, or any key or key combo.</p></div>
+            <button class="btn primary sm" id="addExtraBtn" data-i18n="＋ Learn a button">＋ Learn a button</button>
+          </div>
+          <div id="extraRows"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- mapping editor -->
+<div class="ov" id="edOv"><div class="modal">
+  <div class="mh"><h3 id="edTitle">Edit button</h3><button class="iconbtn" data-close>✕</button></div>
+  <div class="mb" id="edBody"></div>
+  <div class="mf">
+    <button class="btn ghost danger" id="edReset" data-i18n="Reset to default">Reset to default</button>
+    <button class="btn ghost" id="edTest" data-i18n="Test in 2s" data-i18n-title="Runs the action 2 seconds after you click, so you can switch to another window">Test in 2s</button>
+    <span class="sp"></span>
+    <button class="btn" data-close data-i18n="Cancel">Cancel</button>
+    <button class="btn primary" id="edSave" data-i18n="Save">Save</button>
+  </div>
+</div></div>
+
+<!-- app picker -->
+<div class="ov" id="appOv"><div class="modal">
+  <div class="mh"><h3 id="appTitle">New app profile</h3><button class="iconbtn" data-close>✕</button></div>
+  <div class="mb" id="appBody"></div>
+  <div class="mf"><span class="sp"></span><button class="btn" data-close data-i18n="Cancel">Cancel</button><button class="btn primary" id="appSave">Create</button></div>
+</div></div>
+
+<!-- settings -->
+<div class="ov" id="setOv"><div class="modal">
+  <div class="mh"><h3 data-i18n="Settings & help">Settings &amp; help</h3><button class="iconbtn" data-close>✕</button></div>
+  <div class="mb" id="setBody"></div>
+  <div class="mf"><button class="btn ghost danger" id="quitBtn" data-i18n="Quit MouseForge">Quit MouseForge</button><span class="sp"></span><button class="btn primary" data-close data-i18n="Done">Done</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const MOCK = location.protocol === "file:";
+
+// ---------- language ----------
+// English text is the key; PT holds the Brazilian Portuguese version. {0},{1} = values filled in.
+const PT = {
+  "Remapping":"Remapeamento", "Profiles":"Perfis", "＋ New app profile":"＋ Novo perfil de app", "Settings & help":"Configurações e ajuda",
+  "Remapping is paused. Your mouse works normally until you turn it back on.":"O remapeamento está pausado. Seu mouse funciona normalmente até você ligar de novo.",
+  "Turn on":"Ligar", "Mouse buttons":"Botões do mouse", "Extra buttons & keys":"Botões extras e teclas",
+  "Side buttons on Razer/MMO mice, or any key or key combo.":"Botões laterais de mouses Razer/MMO, ou qualquer tecla ou combinação.",
+  "＋ Learn a button":"＋ Aprender um botão", "Reset to default":"Voltar ao padrão", "Test in 2s":"Testar em 2s",
+  "Runs the action 2 seconds after you click, so you can switch to another window":"Executa a ação 2 segundos depois do clique, para dar tempo de trocar de janela",
+  "Save":"Salvar", "Cancel":"Cancelar", "Quit MouseForge":"Fechar o MouseForge", "Done":"Pronto",
+  // buttons
+  "Left click":"Clique esquerdo", "Right click":"Clique direito", "Middle click":"Clique do meio", "Back":"Voltar", "Forward":"Avançar",
+  "Wheel up":"Roda para cima", "Wheel down":"Roda para baixo", "Tilt left":"Inclinar à esquerda", "Tilt right":"Inclinar à direita",
+  "Primary button":"Botão principal", "Secondary button":"Botão secundário", "Wheel press":"Apertar a roda", "Side button 4":"Botão lateral 4",
+  "Side button 5":"Botão lateral 5", "Scroll up":"Rolar para cima", "Scroll down":"Rolar para baixo", "Wheel tilt":"Inclinação da roda",
+  "Scroll left":"Rolar para a esquerda", "Scroll right":"Rolar para a direita", "Scroll click":"Clique da roda",
+  "Forward (side)":"Avançar (lateral)", "Back (side)":"Voltar (lateral)", "Back (button 4)":"Voltar (botão 4)", "Forward (button 5)":"Avançar (botão 5)",
+  "Double click":"Clique duplo", "Extra button":"Botão extra",
+  // action kinds
+  "Key combo":"Combinação de teclas", "Ctrl+Z, F5, Alt+Tab…":"Ctrl+Z, F5, Alt+Tab…", "Type text":"Digitar texto", "Types a phrase":"Digita uma frase",
+  "Macro":"Macro", "Several steps in a row":"Vários passos em sequência", "Mouse click":"Clique do mouse", "Acts as another button":"Funciona como outro botão",
+  "Open program":"Abrir programa", "App, file, folder or URL":"App, arquivo, pasta ou site", "Disable":"Desativar", "Button does nothing":"O botão não faz nada",
+  // quick shortcuts
+  "Copy":"Copiar", "Paste":"Colar", "Cut":"Recortar", "Undo":"Desfazer", "Redo":"Refazer", "Select all":"Selecionar tudo", "Switch app":"Trocar de app",
+  "Show desktop":"Mostrar área de trabalho", "New tab":"Nova aba", "Close tab":"Fechar aba", "Reopen tab":"Reabrir aba", "Next tab":"Próxima aba",
+  "Zoom in":"Aumentar zoom", "Zoom out":"Diminuir zoom", "Screenshot":"Captura de tela", "Play/Pause":"Tocar/Pausar", "Next track":"Próxima música",
+  "Vol +":"Vol +", "Vol −":"Vol −", "Mute":"Mudo", "Enter":"Enter", "Delete":"Delete", "Escape":"Esc", "Task view":"Visão de tarefas",
+  // summaries
+  "Type":"Digitar", "Mouse":"Mouse", "Open":"Abrir", "Disabled":"Desativado", "{0} step":"{0} passo", "{0} steps":"{0} passos", "click":"clique", "open":"abrir",
+  "Hold":"Segurar", "Uses Default:":"Usa o Padrão:", "Uses Default":"Usa o Padrão", "Default — normal behavior":"Padrão — funciona normal",
+  // header / sidebar
+  "On — buttons are remapped":"Ligado — botões remapeados", "Paused":"Pausado", "Used everywhere":"Usado em todo lugar", "No apps yet":"Nenhum app ainda",
+  "{0} set":"{0} definidos", "IN USE":"EM USO", "Default (all apps)":"Padrão (todos os apps)",
+  "Applies to every app unless an app profile changes a button.":"Vale para todos os apps, a não ser que um perfil de app mude algum botão.",
+  "Active in:":"Ativo em:", "Remove":"Remover", "＋ Add app":"＋ Adicionar app", "On":"Ligado", "Off":"Desligado", "Turn this profile on/off":"Ligar/desligar este perfil",
+  "Rename":"Renomear", "Delete profile":"Apagar perfil", "The standard buttons Windows knows about.":"Os botões padrão que o Windows reconhece.",
+  "Buttons left on “Uses Default” keep the Default profile's setting.":"Botões em “Usa o Padrão” seguem a configuração do perfil Padrão.",
+  "No extra buttons yet. Click <b>Learn a button</b>, then press a side button on your mouse.":"Nenhum botão extra ainda. Clique em <b>Aprender um botão</b> e aperte um botão lateral do mouse.",
+  "Enable/disable":"Ativar/desativar",
+  // mouse picture
+  "Your mouse":"Seu mouse", "Click a button or its label to change what it does.":"Clique em um botão ou no nome dele para mudar o que ele faz.",
+  "Normal":"Normal", "Default: {0}":"Padrão: {0}",
+  // toasts & prompts
+  "App removed":"App removido", "Profile name:":"Nome do perfil:", "Renamed":"Renomeado", "Delete the profile “{0}”?":"Apagar o perfil “{0}”?",
+  "Profile deleted":"Perfil apagado", "Remapping on":"Remapeamento ligado", "Remapping paused":"Remapeamento pausado", "Couldn't save: {0}":"Não foi possível salvar: {0}",
+  "Saved ✓":"Salvo ✓", "Back to default":"Voltou ao padrão", "Running in 2 seconds — switch to another window!":"Executando em 2 segundos — troque de janela!",
+  "That's the {0} button — opening it":"Esse é o botão {0} — abrindo", "That button is already set up — opening it":"Esse botão já está configurado — abrindo",
+  "Learn or type which button first.":"Primeiro aprenda ou digite qual é o botão.", "Type or record the keys to send.":"Digite ou grave as teclas a enviar.",
+  "Type the text to send.":"Digite o texto a enviar.", "Enter what to open.":"Informe o que abrir.", "Add at least one step.":"Adicione pelo menos um passo.",
+  // editor
+  "Edit button":"Editar botão", "Add an extra button":"Adicionar botão extra", "Button":"Botão", "Learned:":"Aprendido:", "Which button?":"Qual botão?",
+  "Learn again to pick a different button.":"Aprenda de novo para escolher outro botão.",
+  "Click <b>Learn</b>, then press the button on your mouse. Press Esc to cancel.":"Clique em <b>Aprender</b> e aperte o botão no mouse. Esc cancela.",
+  "Learn again":"Aprender de novo", "Learn":"Aprender", "…or type it, e.g. Ctrl+Alt+F1":"…ou digite, ex.: Ctrl+Alt+F1", "Name (optional) e.g. Side 1":"Nome (opcional), ex.: Lateral 1",
+  "Razer tip: in Synapse, set each side button to a combo your keyboard never uses — like <b>Ctrl+Alt+F1</b>, <b>Ctrl+Alt+F2</b>… Then learn it here. If a side button just types “1”, your keyboard's 1 key would trigger it too.":
+    "Dica Razer: no Synapse, configure cada botão lateral com uma combinação que seu teclado nunca usa — como <b>Ctrl+Alt+F1</b>, <b>Ctrl+Alt+F2</b>… Depois aprenda aqui. Se o botão lateral só digitar “1”, a tecla 1 do teclado também vai ativar.",
+  "This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.":
+    "Este botão envia uma tecla simples que o teclado também tem. Jogos podem ver essa tecla mesmo assim. Configure o botão com uma combinação como <b>Ctrl+Alt+F1</b> no Synapse e aprenda de novo.",
+  "Careful: changing Left click can make the mouse hard to use. Tip: put it in an app profile instead of Default. You can always pause remapping from the tray icon.":
+    "Cuidado: mudar o clique esquerdo pode deixar o mouse difícil de usar. Dica: coloque num perfil de app em vez do Padrão. Você sempre pode pausar pelo ícone na bandeja.",
+  "What should it do?":"O que ele deve fazer?", "When the button is pressed":"Quando o botão for apertado", "Tap once":"Toque único", "Hold while held down":"Segura enquanto estiver apertado",
+  "Keys to send":"Teclas a enviar", "e.g. Ctrl+Shift+T":"ex.: Ctrl+Shift+T", "● Record":"● Gravar", "Text to type":"Texto a digitar",
+  "Hello! Your sign is ready for pickup.":"Olá! Sua placa está pronta para retirada.", "Acts as":"Funciona como",
+  "Program, file, folder or web address":"Programa, arquivo, pasta ou endereço web", "Arguments (optional)":"Argumentos (opcional)",
+  "Tip: in File Explorer, Shift + right-click a file → “Copy as path”, then paste it here (remove the quotes).":"Dica: no Explorador de Arquivos, Shift + botão direito no arquivo → “Copiar como caminho” e cole aqui (tire as aspas).",
+  "This button will do nothing.":"Este botão não vai fazer nada.", "This button will do nothing in this app.":"Este botão não vai fazer nada neste app.",
+  "Steps (run top to bottom)":"Passos (executados de cima para baixo)", "＋ Keys":"＋ Teclas", "＋ Text":"＋ Texto", "＋ Wait":"＋ Esperar", "＋ Click":"＋ Clique", "＋ Open":"＋ Abrir",
+  "Keys":"Teclas", "Wait (ms)":"Esperar (ms)", "text":"texto", "Move up":"Subir", "Move down":"Descer",
+  "Press keys… (Esc cancels)":"Aperte as teclas… (Esc cancela)", "Press the mouse button now…":"Aperte o botão do mouse agora…",
+  "Waiting… (Esc or click to cancel. Left click is never captured.)":"Esperando… (Esc ou clique para cancelar. O clique esquerdo nunca é capturado.)",
+  // app picker
+  "Add apps to “{0}”":"Adicionar apps a “{0}”", "New app profile":"Novo perfil de app", "Add":"Adicionar", "Create":"Criar", "Profile name":"Nome do perfil",
+  "e.g. FlexiSIGN, Photoshop, Games":"ex.: FlexiSIGN, Photoshop, Jogos", "Pick from apps that are open right now":"Escolha entre os apps abertos agora", "Loading…":"Carregando…",
+  "…or type the program's .exe name":"…ou digite o nome .exe do programa", "e.g. photoshop.exe":"ex.: photoshop.exe",
+  "Tip: to find an app's exe name, open Task Manager → right-click the app → “Go to details”.":"Dica: para achar o nome .exe de um app, abra o Gerenciador de Tarefas → botão direito no app → “Ir para detalhes”.",
+  "No windows found.":"Nenhuma janela encontrada.", "Apps added":"Apps adicionados", "Pick or type at least one app.":"Escolha ou digite pelo menos um app.", "Profile created":"Perfil criado",
+  // active app bar
+  "Now using <b>{0}</b> → <b>{1}</b> profile":"Usando agora <b>{0}</b> → perfil <b>{1}</b>", "＋ Make a profile for {0}":"＋ Criar perfil para {0}", "Show it":"Mostrar",
+  // settings
+  "Language":"Idioma",
+  "<b>MouseForge {0}</b> is available — you have {1}.":"<b>MouseForge {0}</b> está disponível — você tem a {1}.", "Download":"Baixar", "Later":"Depois",
+  "Check for updates":"Procurar atualizações", "When MouseForge opens, it checks GitHub for a newer version and tells you here. It never downloads anything by itself.":"Quando o MouseForge abre, ele verifica no GitHub se existe uma versão nova e avisa aqui. Ele nunca baixa nada sozinho.",
+  "Project page":"Página do projeto", "Download new versions and share MouseForge with friends.":"Baixe versões novas e compartilhe o MouseForge com amigos.", "Open":"Abrir",
+  "You have the latest version":"Você está com a versão mais nova", "Checking…":"Verificando…", "Check now":"Verificar agora", "Start with Windows":"Iniciar com o Windows", "Runs quietly in the system tray when you sign in.":"Roda discretamente na bandeja do sistema quando você entra no Windows.",
+  "Follow the app you're using":"Seguir o app em uso", "When you open this window, it jumps to the profile of the app you were just using.":"Ao abrir esta janela, ela vai direto para o perfil do app que você estava usando.",
+  "Pause quickly":"Pausar rápido",
+  "Right-click the MouseForge icon in the system tray (near the clock) → uncheck “Remapping enabled”. Or press <b>Ctrl+Shift+Alt+P</b> anywhere. Closing this window keeps MouseForge running in the tray.":
+    "Clique com o botão direito no ícone do MouseForge na bandeja (perto do relógio) → desmarque “Remapeamento ativado”. Ou aperte <b>Ctrl+Shift+Alt+P</b> em qualquer lugar. Fechar esta janela mantém o MouseForge rodando na bandeja.",
+  "Razer side buttons":"Botões laterais Razer",
+  "Open Razer Synapse → your mouse → Customize. Set each side button to a <i>Keyboard function</i> using a combo you never type, like Ctrl+Alt+F1, Ctrl+Alt+F2… Then here, click <b>Learn a button</b> and press it. Make sure Synapse has no other action on that button.":
+    "Abra o Razer Synapse → seu mouse → Personalizar. Configure cada botão lateral como <i>Função de teclado</i> com uma combinação que você nunca digita, como Ctrl+Alt+F1, Ctrl+Alt+F2… Depois, aqui, clique em <b>Aprender um botão</b> e aperte ele. Confira se o Synapse não tem outra ação nesse botão.",
+  "Doesn't work in some programs?":"Não funciona em alguns programas?",
+  "Windows blocks remapping inside programs that run “as administrator”. Fix: right-click MouseForge.exe → Run as administrator.":
+    "O Windows bloqueia o remapeamento em programas que rodam “como administrador”. Solução: botão direito no MouseForge.exe → Executar como administrador.",
+  "Your settings file":"Seu arquivo de configurações", "copy it to back up or move to another PC.":"copie para fazer backup ou levar para outro PC.",
+  "Version":"Versão", "Will follow the app you're using":"Vai seguir o app em uso", "Won't follow apps":"Não vai seguir os apps",
+  "Will start with Windows":"Vai iniciar com o Windows", "Won't start with Windows":"Não vai iniciar com o Windows",
+  "Quit MouseForge? Your buttons go back to normal until you open it again.":"Fechar o MouseForge? Seus botões voltam ao normal até você abrir de novo.",
+  "MouseForge has closed. You can close this window.":"O MouseForge foi fechado. Pode fechar esta janela.",
+  "MouseForge isn't running.<br>Start MouseForge.exe again.":"O MouseForge não está rodando.<br>Abra o MouseForge.exe de novo.",
+};
+function t(s, ...args){
+  let out = (state.config.language === "pt" && PT[s] !== undefined) ? PT[s] : s;
+  args.forEach((a,i)=>{ out = out.replace("{"+i+"}", a); });
+  return out;
+}
+function applyStatic(){
+  document.documentElement.lang = state.config.language === "pt" ? "pt-BR" : "en";
+  document.querySelectorAll("[data-i18n]").forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll("[data-i18n-title]").forEach(el=>{ el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll("[data-lang]").forEach(b=>b.classList.toggle("sel", b.dataset.lang === (state.config.language||"en")));
+}
+
+// ---------- data ----------
+const STD = [
+  {t:"Left",       name:"Left click",    sub:"Primary button",   ic:"L"},
+  {t:"Right",      name:"Right click",   sub:"Secondary button", ic:"R"},
+  {t:"Middle",     name:"Middle click",  sub:"Wheel press",      ic:"M"},
+  {t:"Back",       name:"Back",          sub:"Side button 4",    ic:"4"},
+  {t:"Forward",    name:"Forward",       sub:"Side button 5",    ic:"5"},
+  {t:"WheelUp",    name:"Wheel up",      sub:"Scroll up",        ic:"↑"},
+  {t:"WheelDown",  name:"Wheel down",    sub:"Scroll down",      ic:"↓"},
+  {t:"WheelLeft",  name:"Tilt left",     sub:"Wheel tilt",       ic:"←"},
+  {t:"WheelRight", name:"Tilt right",    sub:"Wheel tilt",       ic:"→"},
+];
+const KINDS = [
+  {k:"keys",   ic:"⌨", name:"Key combo",    desc:"Ctrl+Z, F5, Alt+Tab…"},
+  {k:"text",   ic:"✎", name:"Type text",    desc:"Types a phrase"},
+  {k:"macro",  ic:"⚡", name:"Macro",        desc:"Several steps in a row"},
+  {k:"mouse",  ic:"🖱", name:"Mouse click",  desc:"Acts as another button"},
+  {k:"run",    ic:"▶", name:"Open program", desc:"App, file, folder or URL"},
+  {k:"disable",ic:"⦸", name:"Disable",      desc:"Button does nothing"},
+];
+const QUICK = [
+  ["Copy","Ctrl+C"],["Paste","Ctrl+V"],["Cut","Ctrl+X"],["Undo","Ctrl+Z"],["Redo","Ctrl+Y"],["Save","Ctrl+S"],
+  ["Select all","Ctrl+A"],["Switch app","Alt+Tab"],["Show desktop","Win+D"],["New tab","Ctrl+T"],["Close tab","Ctrl+W"],
+  ["Reopen tab","Ctrl+Shift+T"],["Next tab","Ctrl+Tab"],["Zoom in","Ctrl+="],["Zoom out","Ctrl+-"],["Screenshot","Win+Shift+S"],
+  ["Play/Pause","MediaPlayPause"],["Next track","MediaNext"],["Vol +","VolumeUp"],["Vol −","VolumeDown"],["Mute","VolumeMute"],
+  ["Enter","Enter"],["Delete","Delete"],["Escape","Esc"],["Task view","Win+Tab"]
+];
+const MOUSE_OUT = [["Left","Left click"],["Right","Right click"],["Middle","Middle click"],["Back","Back (button 4)"],["Forward","Forward (button 5)"],["DoubleClick","Double click"],["WheelUp","Scroll up"],["WheelDown","Scroll down"],["WheelLeft","Scroll left"],["WheelRight","Scroll right"]];
+
+let state = {config:{enabled:true,profiles:[],language:"en"}, startup:false, version:""};
+let cur = 0; // selected profile index
+
+// ---------- API ----------
+const mockState = {config:{enabled:true,language:new URLSearchParams(location.search).get("lang")||"en",profiles:[
+  {id:"default",name:"Default (all apps)",apps:[],enabled:true,mappings:[
+    {trigger:"Back",kind:"keys",mode:"tap",enabled:true,steps:[{type:"keys",value:"Ctrl+Z"}]},
+    {trigger:"Forward",kind:"keys",mode:"tap",enabled:true,steps:[{type:"keys",value:"Ctrl+Y"}]},
+    {trigger:"Middle",kind:"mouse",mode:"hold",enabled:true,steps:[{type:"mouse",value:"Middle"}]},
+    {trigger:"Key:Ctrl+Alt+F1",label:"Side 1",kind:"text",mode:"tap",enabled:true,steps:[{type:"text",value:"Thanks for your order!"}]},
+    {trigger:"Key:3",label:"Side 3",kind:"keys",mode:"tap",enabled:true,steps:[{type:"keys",value:"Shift+F2"}]},
+  ]},
+  {id:"p1",name:"Photoshop",apps:["photoshop.exe"],enabled:true,mappings:[{trigger:"Back",kind:"keys",mode:"hold",enabled:true,steps:[{type:"keys",value:"Space"}]}]},
+  {id:"p2",name:"Chrome",apps:["chrome.exe"],enabled:true,mappings:[{trigger:"WheelLeft",kind:"keys",mode:"tap",enabled:true,steps:[{type:"keys",value:"Ctrl+Shift+Tab"}]}]}
+]},startup:true,version:"1.5.0 (preview)",repo:"https://github.com/bisonib/MouseForge"};
+async function api(path, body){
+  if (MOCK){
+    if (path==="state") return JSON.parse(JSON.stringify(mockState));
+    if (path==="apps") return [{exe:"chrome.exe"},{exe:"explorer.exe"},{exe:"flexisign.exe"},{exe:"photoshop.exe"}];
+    if (path==="learn") return {status:"waiting",result:""};
+    if (path==="active") return {exe:"chrome.exe",profile:2};
+    return {ok:true};
+  }
+  const r = await fetch("api/"+path, body===undefined?{cache:"no-store"}:{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+async function save(msg){
+  try{ await api("config", state.config); if(msg) toast(msg); }
+  catch(e){ toast(t("Couldn't save: {0}", e.message)); }
+}
+
+// ---------- helpers ----------
+const $ = s => document.querySelector(s);
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(msg){const el=$("#toast");el.textContent=msg;el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),2200);}
+function splitCombo(c){ if(!c) return []; if(c.endsWith("++")) return [...c.slice(0,-2).split("+").filter(Boolean),"+"]; return c.split("+").filter(Boolean); }
+function keycaps(c){ return `<span class="kc">${splitCombo(c).map(k=>`<span class="key">${esc(k)}</span>`).join("")}</span>`; }
+function hue(s){let h=0;for(const ch of s)h=(h*31+ch.charCodeAt(0))%360;return h;}
+function avatar(name){const h=hue(name);return `style="background:hsl(${h} 45% 22%);color:hsl(${h} 90% 80%)"`;}
+function prof(){ return state.config.profiles[cur]; }
+function profName(p, i){ return i===0 && p.name==="Default (all apps)" ? t(p.name) : p.name; }
+function isStd(tr){ return STD.some(s=>s.t===tr); }
+function trigInfo(tr, m){
+  const s = STD.find(x=>x.t===tr);
+  if (s) return {t:tr, name:t(s.name), sub:t(s.sub), ic:s.ic};
+  return {t:tr, name:(m&&m.label) || t("Extra button"), sub:tr.replace(/^Key:/,""), ic:"✦"};
+}
+function findMap(p, tr){ return p.mappings.find(m=>m.trigger===tr); }
+function mouseOutName(v){ const o=MOUSE_OUT.find(x=>x[0]===v); return o?t(o[1]):v; }
+// a learned key with no Ctrl/Alt/Shift/Win — the keyboard has the same key
+function isPlainKey(tr){ return /^Key:/.test(tr) && !/(^|\+)(Ctrl|Alt|Shift|Win)\+/.test(tr.slice(4)) && !/^Key:F(1[3-9]|2[0-4])$/.test(tr); }
+function steps(n){ return t(n===1?"{0} step":"{0} steps", n); }
+
+function summary(m){
+  if (!m) return "";
+  const s = m.steps||[];
+  switch(m.kind){
+    case "keys": return keycaps(s[0]?.value||"");
+    case "text": return `<span class="badge kind">${t("Type")}</span><span class="txt">“${esc((s[0]?.value||"").slice(0,60))}”</span>`;
+    case "mouse": return `<span class="badge kind">${t("Mouse")}</span><span>${esc(mouseOutName(s[0]?.value))}</span>`;
+    case "run": { const v=s[0]?.value||""; return `<span class="badge kind">${t("Open")}</span><span class="txt">${esc(v.split(/[\\/]/).pop()||v)}</span>`; }
+    case "disable": return `<span class="badge">${t("Disabled")}</span>`;
+    case "macro": return `<span class="badge kind">${t("Macro")}</span><span class="txt">${steps(s.length)}: ${s.slice(0,3).map(stepShort).join(" → ")}${s.length>3?" …":""}</span>`;
+  }
+  return "";
+}
+function summaryText(m){
+  const s=m.steps||[];
+  switch(m.kind){
+    case "keys": return (s[0]?.value||"").replace(/\+/g," + ");
+    case "text": { const v=s[0]?.value||""; return t("Type")+" “"+v.slice(0,18)+(v.length>18?"…":"")+"”"; }
+    case "macro": return t("Macro")+" · "+steps(s.length);
+    case "mouse": return mouseOutName(s[0]?.value);
+    case "run": { const v=s[0]?.value||""; return t("Open")+" "+(v.split(/[\\/]/).pop()||v); }
+    case "disable": return t("Disabled");
+  }
+  return "";
+}
+function stepShort(st){
+  if(st.type==="keys") return esc(st.value);
+  if(st.type==="text") return "“"+esc(st.value.slice(0,14))+"”";
+  if(st.type==="delay") return esc(st.value)+"ms";
+  if(st.type==="mouse") return esc(mouseOutName(st.value));
+  if(st.type==="run") return t("open")+" "+esc((st.value||"").split(/[\\/]/).pop());
+  return "";
+}
+
+// ---------- render ----------
+function render(){
+  const c = state.config;
+  if (cur >= c.profiles.length) cur = 0;
+  applyStatic();
+  $("#masterSw").checked = c.enabled;
+  $("#masterSt").textContent = c.enabled ? t("On — buttons are remapped") : t("Paused");
+  $("#master").classList.toggle("off", !c.enabled);
+  $("#pausedBanner").classList.toggle("show", !c.enabled);
+  renderNow();
+  if (typeof renderUpd==="function" && typeof upd!=="undefined") renderUpd();
+
+  $("#profiles").innerHTML = c.profiles.map((p,i)=>{
+    const sub = i===0 ? t("Used everywhere") : (p.apps.length ? p.apps.join(", ") : t("No apps yet"));
+    const av = i===0 ? `<div class="av" style="background:#2a2550;color:#c3b6ff">★</div>` : `<div class="av" ${avatar(p.name)}>${esc(p.name.slice(0,1).toUpperCase())}</div>`;
+    const inuse = i===active.profile && active.exe ? `<span class="inuse">${t("IN USE")}</span>` : "";
+    return `<button class="prof ${i===cur?"sel":""} ${p.enabled?"":"disabled"}" data-i="${i}">${av}<div class="nm"><b>${esc(profName(p,i))}${inuse}</b><small>${esc(sub)} · ${t("{0} set", p.mappings.length)}</small></div></button>`;
+  }).join("");
+
+  const p = prof(), isDef = cur===0;
+  let head = `<div class="grow"><h1>${esc(profName(p,cur))}</h1><div class="sub">`;
+  if (isDef) head += t("Applies to every app unless an app profile changes a button.");
+  else head += `<span>${t("Active in:")}</span>` + p.apps.map((a,i)=>`<span class="chip">${esc(a)}<button data-rmapp="${i}" title="${t("Remove")}">×</button></span>`).join("") + `<button class="chip add" id="addAppChip">${t("＋ Add app")}</button>`;
+  head += `</div></div>`;
+  if (!isDef) head += `<div class="inline"><label class="inline" title="${t("Turn this profile on/off")}"><span style="color:var(--muted);font-size:13px">${p.enabled?t("On"):t("Off")}</span><label class="sw"><input type="checkbox" id="profSw" ${p.enabled?"checked":""}><span></span></label></label><button class="btn sm" id="renameBtn">${t("Rename")}</button><button class="btn sm danger" id="delProfBtn">${t("Delete profile")}</button></div>`;
+  $("#phead").innerHTML = head;
+  $("#stdHint").textContent = isDef ? t("The standard buttons Windows knows about.") : t("Buttons left on “Uses Default” keep the Default profile's setting.");
+
+  $("#stdRows").innerHTML = STD.map(s=>rowHTML(s.t, findMap(p,s.t))).join("");
+  let extraTrigs = p.mappings.filter(m=>!isStd(m.trigger)).map(m=>m.trigger);
+  if (!isDef) for (const m of c.profiles[0].mappings) if(!isStd(m.trigger) && !extraTrigs.includes(m.trigger)) extraTrigs.push(m.trigger);
+  $("#extraRows").innerHTML = extraTrigs.length ? extraTrigs.map(tr=>rowHTML(tr, findMap(p,tr))).join("")
+    : `<div class="empty">${t("No extra buttons yet. Click <b>Learn a button</b>, then press a side button on your mouse.")}</div>`;
+  renderMap();
+}
+
+function rowHTML(tr, m){
+  const isDef = cur===0, dm = findMap(state.config.profiles[0], tr);
+  const info = trigInfo(tr, m || dm);
+  let act;
+  if (m) act = summary(m);
+  else if (!isDef && dm?.enabled) act = `<span class="inh">${t("Uses Default:")}</span> ${summary(dm)}`;
+  else if (!isDef) act = `<span class="inh">${t("Uses Default")}</span>`;
+  else act = `<span class="none">${t("Default — normal behavior")}</span>`;
+  if (m && m.mode==="hold" && (m.kind==="keys"||m.kind==="mouse")) act += ` <span class="badge hold">${t("Hold")}</span>`;
+  if (isPlainKey(tr)) act += ` <span class="badge" style="background:#3a2f15;color:#f3d79b" title="${esc(t("This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.").replace(/<\/?b>/g,""))}">⚠</span>`;
+  const tools = m ? `<label class="sw" data-stop title="${t("Enable/disable")}"><input type="checkbox" data-toggle="${esc(tr)}" ${m.enabled?"checked":""}><span></span></label>` : "";
+  return `<div class="row ${m&&!m.enabled?"off":""}" data-t="${esc(tr)}">
+    <div class="trig"><div class="ic">${esc(info.ic)}</div><div style="min-width:0"><b>${esc(info.name)}</b><small>${esc(info.sub)}</small></div></div>
+    <div class="arrow">→</div>
+    <div class="act">${act}</div>
+    <div class="tools">${tools}<span class="arrow">›</span></div></div>`;
+}
+
+// ---------- mouse picture ----------
+const BODY_TOP = "M150 18 C96 18 70 58 66 120 C61 185 58 240 70 305 C82 372 112 402 150 402 C196 402 226 374 236 305 C246 236 242 172 234 120 C227 58 204 18 150 18 Z";
+const MOUSE_DRAW = `<path class="mbody" d="${BODY_TOP}"/>
+  <path class="mpart" d="M146 22 C102 24 74 60 70 122 L70 156 L146 156 Z"/>
+  <path class="mpart" d="M154 22 C198 24 226 60 230 122 L230 156 L154 156 Z"/>`;
+const R = (x,y,w,h,r)=>({x,y,w,h,r});
+const SPOTS = [
+  {t:"Left",name:"Left click",shape:null,x:108,y:95,side:"L"},
+  {t:"WheelLeft",name:"Tilt left",shape:R(131,74,8,16,3),x:135,y:82,side:"L"},
+  {t:"Middle",name:"Scroll click",shape:R(141,52,18,62,9),x:150,y:84,side:"L"},
+  {t:"Forward",name:"Forward (side)",shape:R(60,190,12,36,5),x:66,y:208,side:"L"},
+  {t:"Back",name:"Back (side)",shape:R(60,232,12,36,5),x:66,y:250,side:"L"},
+  {t:"Right",name:"Right click",shape:null,x:192,y:95,side:"R"},
+  {t:"WheelUp",name:"Scroll up",shape:R(143,38,14,10,3),x:150,y:43,side:"R"},
+  {t:"WheelRight",name:"Tilt right",shape:R(161,74,8,16,3),x:165,y:82,side:"R"},
+  {t:"WheelDown",name:"Scroll down",shape:R(143,120,14,10,3),x:150,y:125,side:"R"},
+];
+function renderMap(){
+  const p = prof(), def = state.config.profiles[0];
+  const OX = 300, VW = 900, VH = 400;
+  let h = `<div class="map-h"><div class="grow"><h2>${t("Your mouse")}</h2><p>${t("Click a button or its label to change what it does.")}</p></div></div>`;
+  let svg = `<svg viewBox="0 0 ${VW} ${VH}"><g transform="translate(${OX},-10)">${MOUSE_DRAW}`;
+  SPOTS.forEach((sp,i)=>{
+    const own = findMap(p, sp.t), inh = cur>0 ? findMap(def, sp.t) : null;
+    const cls = own ? (own.enabled?"set":"") : inh ? "inh" : "";
+    if (sp.shape) svg += `<rect class="mbtn ${cls}" data-spot="${i}" x="${sp.shape.x}" y="${sp.shape.y}" width="${sp.shape.w}" height="${sp.shape.h}" rx="${sp.shape.r}"/>`;
+  });
+  svg += `</g>`;
+  for (const side of ["L","R"]){
+    const list = SPOTS.map((sp,i)=>({sp,i})).filter(o=>o.sp.side===side).sort((a,b)=>a.sp.y-b.sp.y);
+    const step = 66, start = VH/2 - step*(list.length-1)/2;
+    list.forEach((o,k)=>{
+      const sp=o.sp, ly = start + k*step, bx = OX+sp.x, by = sp.y-10;
+      const lx = side==="L" ? 250 : 650, ex = side==="L" ? 292 : 608;
+      const own = findMap(p, sp.t), inh = cur>0 ? findMap(def, sp.t) : null;
+      let txt, ac;
+      if (own){ txt = summaryText(own); ac = own.enabled ? "set" : "off"; }
+      else if (inh){ txt = t("Default: {0}", summaryText(inh)); ac = "inh"; }
+      else { txt = t("Normal"); ac = ""; }
+      if (txt.length>30) txt = txt.slice(0,29)+"…";
+      const anchor = side==="L" ? "end" : "start", tx = side==="L" ? lx-12 : lx+12;
+      svg += `<polyline class="lead" data-lead="${o.i}" points="${lx},${ly} ${ex},${ly} ${bx},${by}"/><circle class="ldot" cx="${lx}" cy="${ly}" r="3.5"/><circle class="ldot" cx="${bx}" cy="${by}" r="2.5"/>
+        <g class="lbl" data-spot="${o.i}"><rect x="${side==="L"?20:lx}" y="${ly-24}" width="230" height="44" fill="transparent"/>
+        <text class="n" x="${tx}" y="${ly-6}" text-anchor="${anchor}">${esc(t(sp.name))}</text>
+        <text class="a ${ac}" x="${tx}" y="${ly+13}" text-anchor="${anchor}">${esc(txt)}</text></g>`;
+    });
+  }
+  $("#mapSec").innerHTML = h + svg + `</svg>`;
+}
+
+// ---------- events ----------
+document.addEventListener("click", e=>{
+  const lg = e.target.closest("[data-lang]"); if (lg){ setLanguage(lg.dataset.lang); return; }
+  const pr = e.target.closest(".prof"); if (pr){ cur=+pr.dataset.i; render(); return; }
+  if (e.target.closest("[data-stop]")) return;
+  const sp = e.target.closest("[data-spot]"); if (sp){ openEditor(SPOTS[+sp.dataset.spot].t); return; }
+  const row = e.target.closest(".row"); if (row){ openEditor(row.dataset.t); return; }
+  const rm = e.target.closest("[data-rmapp]"); if (rm){ prof().apps.splice(+rm.dataset.rmapp,1); render(); save(t("App removed")); return; }
+  if (e.target.closest("#addAppChip")) { openAppPicker(true); return; }
+  if (e.target.closest("#renameBtn")) { const n=prompt(t("Profile name:"), prof().name); if(n&&n.trim()){prof().name=n.trim();render();save(t("Renamed"));} return; }
+  if (e.target.closest("#delProfBtn")) { if(confirm(t("Delete the profile “{0}”?", prof().name))){ state.config.profiles.splice(cur,1); cur=0; render(); save(t("Profile deleted")); } return; }
+  if (e.target.closest("#goActiveBtn")){ cur=active.profile; render(); return; }
+  if (e.target.closest("#mkProfBtn")){ openAppPicker(false, active.exe); return; }
+  if (e.target.closest("[data-close]")) { closeModals(); return; }
+});
+document.addEventListener("change", e=>{
+  if (e.target.id==="masterSw"){ state.config.enabled = e.target.checked; render(); save(e.target.checked?t("Remapping on"):t("Remapping paused")); }
+  if (e.target.id==="profSw"){ prof().enabled = e.target.checked; render(); save(); }
+  if (e.target.dataset.toggle){ const m=findMap(prof(), e.target.dataset.toggle); if(m){m.enabled=e.target.checked; render(); save();} }
+});
+document.addEventListener("mouseover", e=>{
+  document.querySelectorAll(".hl").forEach(x=>x.classList.remove("hl"));
+  const g = e.target.closest("#mapSec [data-spot]");
+  if (g){ const i=g.dataset.spot; document.querySelectorAll(`#mapSec [data-spot="${i}"],#mapSec [data-lead="${i}"]`).forEach(x=>x.classList.add("hl")); return; }
+  const tr = e.target.closest(".row")?.dataset.t;
+  if (tr){ const i = SPOTS.findIndex(s=>s.t===tr); if (i>=0) document.querySelectorAll(`#mapSec [data-spot="${i}"],#mapSec [data-lead="${i}"]`).forEach(x=>x.classList.add("hl")); }
+});
+$("#resumeBtn").onclick = ()=>{ state.config.enabled=true; render(); save(t("Remapping on")); };
+$("#addProfileBtn").onclick = ()=>openAppPicker(false);
+$("#addExtraBtn").onclick = ()=>openEditor(null);
+$("#settingsBtn").onclick = openSettings;
+document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !learning) closeModals(); });
+function closeModals(){ stopLearn(); document.querySelectorAll(".ov.show").forEach(o=>o.classList.remove("show")); }
+function setLanguage(l){
+  state.config.language = l;
+  render();
+  if ($("#setOv").classList.contains("show")) openSettings();
+  save(l==="pt" ? "Idioma: Português" : "Language: English");
+}
+
+// ---------- learn (polling the app) ----------
+let learning = null;
+async function startLearn(mode, onDone){
+  stopLearn();
+  await api("learn/start", {mode});
+  learning = {mode, onDone, timer:setInterval(async ()=>{
+    if (MOCK) return;
+    const r = await api("learn");
+    if (r.status==="done"){ const cb=learning?.onDone; stopLearn(true); cb && cb(r.result); }
+    else if (r.status!=="waiting"){ const cb=learning?.onDone; stopLearn(true); cb && cb(null); }
+  },120)};
+}
+function stopLearn(silent){
+  if (!learning) return;
+  clearInterval(learning.timer);
+  const was = learning; learning = null;
+  if (!silent){ api("learn/cancel",{}); was.onDone && was.onDone(null); }
+}
+
+// ---------- editor ----------
+let ed = null; // {trigger, m}
+function blankMapping(tr){ return {trigger:tr||"", label:"", kind:"keys", mode:"tap", enabled:true, steps:[{type:"keys",value:""}]}; }
+function openEditor(tr){
+  const p = prof();
+  const existing = tr ? findMap(p,tr) : null;
+  ed = {trigger:tr, m: existing ? JSON.parse(JSON.stringify(existing)) : blankMapping(tr)};
+  if (!existing && tr && cur>0){ const dm = findMap(state.config.profiles[0], tr); if (dm) ed.m.label = dm.label||""; }
+  if (!ed.m.steps || !ed.m.steps.length) ed.m.steps=[{type:"keys",value:""}];
+  $("#edReset").style.display = existing ? "" : "none";
+  renderEditor();
+  $("#edOv").classList.add("show");
+}
+function renderEditor(){
+  const m = ed.m, tr = ed.trigger;
+  $("#edTitle").textContent = tr ? (isStd(tr) ? trigInfo(tr).name : (m.label || t("Extra button"))) : (m.label || t("Add an extra button"));
+  let h = "";
+  if (!tr || !isStd(tr)) {
+    h += `<div class="field"><label>${t("Button")}</label>`;
+    h += `<div class="learn" id="learnBox"><div class="big" id="learnBig">${tr ? t("Learned:")+" "+keycaps(tr.replace(/^Key:/,"")) : t("Which button?")}</div>
+      <p id="learnP">${tr ? t("Learn again to pick a different button.") : t("Click <b>Learn</b>, then press the button on your mouse. Press Esc to cancel.")}</p>
+      <button class="btn primary sm" id="learnBtn">${tr?t("Learn again"):t("Learn")}</button></div>
+      <div class="inline" style="margin-top:8px"><input id="trigManual" placeholder="${esc(t("…or type it, e.g. Ctrl+Alt+F1"))}" value="${esc(tr?tr.replace(/^Key:/,""):"")}"><input id="labelIn" placeholder="${esc(t("Name (optional) e.g. Side 1"))}" value="${esc(m.label||"")}" style="max-width:220px"></div>`;
+    h += tr && isPlainKey(tr)
+      ? `<div class="note">⚠ ${t("This button sends a plain key that your keyboard also has. Games may still see that key. Set the button to a combo like <b>Ctrl+Alt+F1</b> in Synapse, then learn it again.")}</div></div>`
+      : `<div class="note info">${t("Razer tip: in Synapse, set each side button to a combo your keyboard never uses — like <b>Ctrl+Alt+F1</b>, <b>Ctrl+Alt+F2</b>… Then learn it here. If a side button just types “1”, your keyboard's 1 key would trigger it too.")}</div></div>`;
+  }
+  if (tr === "Left") h += `<div class="note">${t("Careful: changing Left click can make the mouse hard to use. Tip: put it in an app profile instead of Default. You can always pause remapping from the tray icon.")}</div>`;
+  h += `<div class="field"><label>${t("What should it do?")}</label><div class="tiles">${KINDS.map(k=>`<button class="tile ${m.kind===k.k?"sel":""}" data-kind="${k.k}"><span class="ti">${k.ic}</span><span><b>${t(k.name)}</b><small>${t(k.desc)}</small></span></button>`).join("")}</div></div>`;
+  h += `<div id="kindFields">${kindFields()}</div>`;
+  $("#edBody").innerHTML = h;
+  wireEditor();
+}
+function mouseOptions(sel){ return MOUSE_OUT.map(o=>`<option value="${o[0]}" ${sel===o[0]?"selected":""}>${t(o[1])}</option>`).join(""); }
+function kindFields(){
+  const m = ed.m, s = m.steps[0] || {};
+  const modeSeg = `<div class="field"><label>${t("When the button is pressed")}</label><div class="seg"><button data-mode="tap" class="${m.mode!=="hold"?"sel":""}">${t("Tap once")}</button><button data-mode="hold" class="${m.mode==="hold"?"sel":""}">${t("Hold while held down")}</button></div></div>`;
+  switch(m.kind){
+    case "keys": return `<div class="field"><label>${t("Keys to send")}</label><div class="inline"><input id="comboIn" placeholder="${t("e.g. Ctrl+Shift+T")}" value="${esc(s.value||"")}"><button class="btn" id="recBtn">${t("● Record")}</button></div>
+      <div class="quick">${QUICK.map(q=>`<button data-quick="${esc(q[1])}">${esc(t(q[0]))}</button>`).join("")}</div></div>` + modeSeg;
+    case "text": return `<div class="field"><label>${t("Text to type")}</label><textarea id="textIn" rows="4" placeholder="${esc(t("Hello! Your sign is ready for pickup."))}">${esc(s.value||"")}</textarea></div>`;
+    case "mouse": return `<div class="field"><label>${t("Acts as")}</label><select id="mouseIn">${mouseOptions(s.value)}</select></div>` + modeSeg;
+    case "run": return `<div class="field"><label>${t("Program, file, folder or web address")}</label><input id="runIn" placeholder="C:\\Program Files\\App\\app.exe  or  https://…" value="${esc(s.value||"")}"></div><div class="field"><label>${t("Arguments (optional)")}</label><input id="argsIn" value="${esc(s.args||"")}"></div><div class="note info">${t("Tip: in File Explorer, Shift + right-click a file → “Copy as path”, then paste it here (remove the quotes).")}</div>`;
+    case "disable": return `<div class="note info">${cur===0?t("This button will do nothing."):t("This button will do nothing in this app.")}</div>`;
+    case "macro": return `<div class="field"><label>${t("Steps (run top to bottom)")}</label><div class="steps" id="stepsBox">${m.steps.map(stepRow).join("")}</div>
+      <div class="quick"><button data-addstep="keys">${t("＋ Keys")}</button><button data-addstep="text">${t("＋ Text")}</button><button data-addstep="delay">${t("＋ Wait")}</button><button data-addstep="mouse">${t("＋ Click")}</button><button data-addstep="run">${t("＋ Open")}</button></div></div>`;
+  }
+  return "";
+}
+function stepRow(st, i){
+  const types = [["keys","Keys"],["text","Type text"],["delay","Wait (ms)"],["mouse","Mouse click"],["run","Open"]];
+  let val;
+  if (st.type==="mouse") val = `<select data-sv="${i}">${mouseOptions(st.value)}</select>`;
+  else val = `<input data-sv="${i}" value="${esc(st.value)}" placeholder="${st.type==="keys"?"Ctrl+C":st.type==="delay"?"100":st.type==="run"?"C:\\path\\app.exe":t("text")}">`;
+  return `<div class="step"><span class="n">${i+1}</span><select data-st="${i}">${types.map(x=>`<option value="${x[0]}" ${st.type===x[0]?"selected":""}>${t(x[1])}</option>`).join("")}</select>${val}
+    <span class="inline" style="gap:2px"><button class="iconbtn" data-up="${i}" title="${t("Move up")}">↑</button><button class="iconbtn" data-down="${i}" title="${t("Move down")}">↓</button><button class="iconbtn" data-del="${i}" title="${t("Remove")}">✕</button></span></div>`;
+}
+function defaultStep(type){ return {type, value: type==="delay"?"100": type==="mouse"?"Left":""}; }
+function wireEditor(){
+  const body = $("#edBody");
+  body.querySelectorAll("[data-kind]").forEach(b=>b.onclick=()=>{
+    collectFields();
+    const k = b.dataset.kind, m = ed.m;
+    if (k===m.kind) return;
+    m.kind = k;
+    if (k==="macro") { if(!m.steps.length || !m.steps[0].value) m.steps=[defaultStep("keys")]; }
+    else if (k==="disable") m.steps=[];
+    else { m.steps=[m.steps[0]&&m.steps[0].type===k?m.steps[0]:defaultStep(k)]; }
+    if (k!=="keys" && k!=="mouse") m.mode="tap";
+    renderEditor();
+  });
+  body.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ collectFields(); ed.m.mode=b.dataset.mode; renderEditor(); });
+  body.querySelectorAll("[data-quick]").forEach(b=>b.onclick=()=>{ $("#comboIn").value=b.dataset.quick; });
+  body.querySelectorAll("[data-addstep]").forEach(b=>b.onclick=()=>{ collectFields(); ed.m.steps.push(defaultStep(b.dataset.addstep)); renderEditor(); });
+  body.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{ collectFields(); ed.m.steps.splice(+b.dataset.del,1); renderEditor(); });
+  body.querySelectorAll("[data-up]").forEach(b=>b.onclick=()=>{ collectFields(); const i=+b.dataset.up; if(i>0){const s=ed.m.steps;[s[i-1],s[i]]=[s[i],s[i-1]];} renderEditor(); });
+  body.querySelectorAll("[data-down]").forEach(b=>b.onclick=()=>{ collectFields(); const i=+b.dataset.down, s=ed.m.steps; if(i<s.length-1){[s[i+1],s[i]]=[s[i],s[i+1]];} renderEditor(); });
+  body.querySelectorAll("[data-st]").forEach(sel=>sel.onchange=()=>{ collectFields(); const i=+sel.dataset.st; ed.m.steps[i]=defaultStep(sel.value); renderEditor(); });
+  const rec = $("#recBtn");
+  if (rec) rec.onclick = ()=>{
+    if (learning){ stopLearn(); return; }
+    rec.textContent=t("Press keys… (Esc cancels)"); rec.classList.add("primary");
+    startLearn("keys", res=>{ rec.textContent=t("● Record"); rec.classList.remove("primary"); if(res) $("#comboIn").value=res; });
+  };
+  const lb = $("#learnBtn");
+  if (lb) lb.onclick = ()=>{
+    if (learning){ stopLearn(); return; }
+    $("#learnBox").classList.add("wait"); $("#learnBig").textContent=t("Press the mouse button now…"); $("#learnP").innerHTML=t("Waiting… (Esc or click to cancel. Left click is never captured.)"); lb.textContent=t("Cancel");
+    startLearn("trigger", res=>{
+      $("#learnBox")?.classList.remove("wait");
+      if (!res){ renderEditor(); return; }
+      collectFields();
+      useTrigger(res);
+    });
+  };
+}
+function useTrigger(res){
+  const existing = findMap(prof(), res);
+  if (existing && res!==ed.trigger){
+    if (isStd(res)) { toast(t("That's the {0} button — opening it", trigInfo(res).name)); openEditor(res); return; }
+    toast(t("That button is already set up — opening it")); openEditor(res); return;
+  }
+  ed.trigger = res;
+  renderEditor();
+}
+function collectFields(){
+  const m = ed.m, s = m.steps;
+  const v = id => { const el=$(id); return el?el.value:null; };
+  if (v("#labelIn")!==null) m.label = v("#labelIn").trim();
+  if (m.kind==="keys" && v("#comboIn")!==null) s[0]={type:"keys",value:v("#comboIn").trim()};
+  if (m.kind==="text" && v("#textIn")!==null) s[0]={type:"text",value:v("#textIn")};
+  if (m.kind==="mouse" && v("#mouseIn")!==null) s[0]={type:"mouse",value:v("#mouseIn")};
+  if (m.kind==="run" && v("#runIn")!==null) s[0]={type:"run",value:v("#runIn").trim().replace(/^"(.*)"$/,"$1"),args:v("#argsIn")||""};
+  if (m.kind==="macro") document.querySelectorAll("[data-sv]").forEach(el=>{ const i=+el.dataset.sv; if(s[i]) s[i].value=el.value; });
+}
+function validate(){
+  const m = ed.m;
+  const manual = $("#trigManual");
+  if (manual && manual.value.trim() && manual.value.trim() !== (ed.trigger||"").replace(/^Key:/,"")){
+    ed.trigger = "Key:" + manual.value.trim();
+  }
+  if (!ed.trigger) return "Learn or type which button first.";
+  const s = m.steps;
+  if (m.kind==="keys" && !s[0]?.value) return "Type or record the keys to send.";
+  if (m.kind==="text" && !s[0]?.value) return "Type the text to send.";
+  if (m.kind==="run" && !s[0]?.value) return "Enter what to open.";
+  if (m.kind==="macro" && !s.length) return "Add at least one step.";
+  return null;
+}
+$("#edSave").onclick = ()=>{
+  collectFields();
+  const err = validate(); if (err){ toast(t(err)); return; }
+  const p = prof(), m = ed.m;
+  m.trigger = ed.trigger;
+  delete m.slot;
+  if (m.kind==="macro") m.steps = m.steps.filter(s=>s.type==="delay"||String(s.value).trim()!=="");
+  const i = p.mappings.findIndex(x=>x.trigger===m.trigger);
+  if (i>=0) p.mappings[i]=m; else p.mappings.push(m);
+  closeModals(); render(); save(t("Saved ✓"));
+};
+$("#edReset").onclick = ()=>{
+  const p = prof(); p.mappings = p.mappings.filter(x=>x.trigger!==ed.trigger);
+  closeModals(); render(); save(t("Back to default"));
+};
+$("#edTest").onclick = async ()=>{
+  collectFields(); const err = validate(); if (err && !err.startsWith("Learn")){ toast(t(err)); return; }
+  await api("test", ed.m); toast(t("Running in 2 seconds — switch to another window!"));
+};
+
+// ---------- app profiles ----------
+let picker = null;
+async function openAppPicker(addToCurrent, preselect){
+  picker = {add:addToCurrent, sel:new Set(preselect?[preselect]:[])};
+  $("#appTitle").textContent = addToCurrent ? t("Add apps to “{0}”", prof().name) : t("New app profile");
+  $("#appSave").textContent = addToCurrent ? t("Add") : t("Create");
+  $("#appBody").innerHTML = (addToCurrent?"":`<div class="field"><label>${t("Profile name")}</label><input id="pName" placeholder="${esc(t("e.g. FlexiSIGN, Photoshop, Games"))}"></div>`) +
+    `<div class="field"><label>${t("Pick from apps that are open right now")}</label><div class="applist" id="appList"><div class="empty">${t("Loading…")}</div></div></div>
+     <div class="field"><label>${t("…or type the program's .exe name")}</label><input id="pExe" placeholder="${esc(t("e.g. photoshop.exe"))}"></div>
+     <div class="note info">${t("Tip: to find an app's exe name, open Task Manager → right-click the app → “Go to details”.")}</div>`;
+  $("#appOv").classList.add("show");
+  const apps = await api("apps").catch(()=>[]);
+  $("#appList").innerHTML = apps.length ? apps.map(a=>`<button class="appitem ${picker.sel.has(a.exe)?"sel":""}" data-exe="${esc(a.exe)}"><span class="av" ${avatar(a.exe)}>${esc(a.exe[0].toUpperCase())}</span>${esc(a.exe)}</button>`).join("") : `<div class="empty">${t("No windows found.")}</div>`;
+  if (preselect && $("#pName")) $("#pName").placeholder = niceName(preselect);
+  $("#appList").querySelectorAll(".appitem").forEach(b=>b.onclick=()=>{
+    const x=b.dataset.exe; picker.sel.has(x)?picker.sel.delete(x):picker.sel.add(x); b.classList.toggle("sel");
+    const n=$("#pName"); if(n && !n.value && picker.sel.size===1) n.placeholder = niceName(x);
+  });
+}
+function niceName(exe){ const b=exe.replace(/\.exe$/i,""); return b.charAt(0).toUpperCase()+b.slice(1); }
+$("#appSave").onclick = ()=>{
+  const apps = [...picker.sel];
+  const typed = $("#pExe").value.trim().toLowerCase();
+  if (typed) typed.split(/[,;\s]+/).filter(Boolean).forEach(x=>apps.push(/\.exe$/.test(x)?x:x+".exe"));
+  if (picker.add){
+    const p = prof(); apps.forEach(a=>{ if(!p.apps.includes(a)) p.apps.push(a); });
+    closeModals(); render(); save(t("Apps added")); return;
+  }
+  if (!apps.length){ toast(t("Pick or type at least one app.")); return; }
+  const name = ($("#pName").value.trim()) || niceName(apps[0]);
+  state.config.profiles.push({id:"p"+Date.now(), name, apps:[...new Set(apps)], enabled:true, mappings:[]});
+  cur = state.config.profiles.length-1;
+  closeModals(); render(); save(t("Profile created"));
+};
+
+// ---------- which app is in use ----------
+let active = {exe:"", profile:0};
+function followOn(){ return state.config.followActive !== false; }
+function anyModalOpen(){ return !!document.querySelector(".ov.show"); }
+async function pollActive(){
+  try{
+    const a = await api("active");
+    const changed = a.exe!==active.exe || a.profile!==active.profile;
+    active = a;
+    if (changed) render();
+  }catch(e){}
+}
+function renderNow(){
+  const bar = $("#nowbar");
+  if (!active.exe){ bar.style.display="none"; return; }
+  const i = active.profile < state.config.profiles.length ? active.profile : 0;
+  const p = state.config.profiles[i];
+  let h = `<span class="dot"></span><span>${t("Now using <b>{0}</b> → <b>{1}</b> profile", esc(active.exe), esc(profName(p,i)))}</span><span class="sp"></span>`;
+  if (i===0) h += `<button class="btn sm" id="mkProfBtn">${t("＋ Make a profile for {0}", esc(active.exe))}</button>`;
+  if (cur!==i) h += `<button class="btn sm" id="goActiveBtn">${t("Show it")}</button>`;
+  bar.innerHTML = h; bar.style.display="flex";
+}
+function jumpToActive(){
+  if (!followOn() || anyModalOpen() || !active.exe) return;
+  if (active.profile < state.config.profiles.length && cur!==active.profile){ cur = active.profile; render(); }
+}
+window.addEventListener("focus", async ()=>{ await pollActive(); jumpToActive(); });
+setInterval(pollActive, 1000);
+
+// ---------- settings ----------
+function openSettings(){
+  const L = state.config.language || "en";
+  $("#setBody").innerHTML = `
+    <div class="setrow"><div><b>${t("Language")}</b></div><div class="seg" style="flex:none"><button data-lang="en" class="${L==="en"?"sel":""}">English</button><button data-lang="pt" class="${L==="pt"?"sel":""}">Português</button></div></div>
+    <div class="setrow"><div><b>${t("Check for updates")}</b><small>${t("When MouseForge opens, it checks GitHub for a newer version and tells you here. It never downloads anything by itself.")}</small></div><label class="sw"><input type="checkbox" id="updSw" ${state.config.updateCheck!==false?"checked":""}><span></span></label></div>
+    <div class="setrow"><div><b>${t("Project page")}</b><small>${t("Download new versions and share MouseForge with friends.")}<br>${esc(state.repo||"")}</small></div><button class="btn sm" id="repoBtn">${t("Open")}</button></div>
+    <div class="setrow"><div><b>${t("Start with Windows")}</b><small>${t("Runs quietly in the system tray when you sign in.")}</small></div><label class="sw"><input type="checkbox" id="startSw" ${state.startup?"checked":""}><span></span></label></div>
+    <div class="setrow"><div><b>${t("Follow the app you're using")}</b><small>${t("When you open this window, it jumps to the profile of the app you were just using.")}</small></div><label class="sw"><input type="checkbox" id="followSw" ${followOn()?"checked":""}><span></span></label></div>
+    <div class="setrow"><div><b>${t("Pause quickly")}</b><small>${t("Right-click the MouseForge icon in the system tray (near the clock) → uncheck “Remapping enabled”. Or press <b>Ctrl+Shift+Alt+P</b> anywhere. Closing this window keeps MouseForge running in the tray.")}</small></div></div>
+    <div class="setrow"><div><b>${t("Razer side buttons")}</b><small>${t("Open Razer Synapse → your mouse → Customize. Set each side button to a <i>Keyboard function</i> using a combo you never type, like Ctrl+Alt+F1, Ctrl+Alt+F2… Then here, click <b>Learn a button</b> and press it. Make sure Synapse has no other action on that button.")}</small></div></div>
+    <div class="setrow"><div><b>${t("Doesn't work in some programs?")}</b><small>${t("Windows blocks remapping inside programs that run “as administrator”. Fix: right-click MouseForge.exe → Run as administrator.")}</small></div></div>
+    <div class="setrow"><div><b>${t("Your settings file")}</b><small>%APPDATA%\\MouseForge\\config.json — ${t("copy it to back up or move to another PC.")}</small></div></div>
+    <div class="setrow"><div><b>${t("Version")}</b><small>MouseForge ${esc(state.version)}</small></div></div>`;
+  $("#updSw").onchange = e=>{ state.config.updateCheck = e.target.checked; save(); if (e.target.checked) checkUpdate(); else { upd=null; renderUpd(); } };
+  $("#repoBtn").onclick = ()=>api("open",{url:state.repo});
+  $("#followSw").onchange = e=>{ state.config.followActive = e.target.checked; save(e.target.checked?t("Will follow the app you're using"):t("Won't follow apps")); };
+  $("#startSw").onchange = async e=>{ const r = await api("startup",{enabled:e.target.checked}).catch(()=>null); if(r){state.startup=r.startup; toast(r.startup?t("Will start with Windows"):t("Won't start with Windows"));} };
+  $("#setOv").classList.add("show");
+}
+$("#quitBtn").onclick = async ()=>{ if(confirm(t("Quit MouseForge? Your buttons go back to normal until you open it again."))){ await api("quit",{}).catch(()=>{}); document.body.innerHTML=`<div style="display:grid;place-items:center;height:100vh;color:#9298ab">${t("MouseForge has closed. You can close this window.")}</div>`; } };
+
+// ---------- updates ----------
+let upd = null, updDismissed = false;
+async function checkUpdate(){
+  if (MOCK){ upd = {current:"1.5.0", latest:"1.6.0", url:"https://github.com/bisonib/MouseForge/releases/tag/v1.6.0", available:true}; renderUpd(); return; }
+  try { upd = await api("update"); } catch(e){ upd = null; }
+  renderUpd();
+}
+function renderUpd(){
+  const bar = $("#updbar");
+  if (!upd || !upd.available || updDismissed || state.config.updateCheck===false){ bar.style.display="none"; return; }
+  bar.innerHTML = `<span>⬆</span><span class="sp">${t("<b>MouseForge {0}</b> is available — you have {1}.", esc(upd.latest), esc(upd.current))}</span><button class="btn sm primary" id="updGo">${t("Download")}</button><button class="btn sm ghost" id="updLater">${t("Later")}</button>`;
+  bar.style.display = "flex";
+  $("#updGo").onclick = ()=>api("open",{url:upd.url});
+  $("#updLater").onclick = ()=>{ updDismissed = true; renderUpd(); };
+}
+
+// ---------- boot ----------
+(async ()=>{
+  try { state = await api("state"); }
+  catch(e){ document.body.innerHTML=`<div style="display:grid;place-items:center;height:100vh;color:#9298ab;text-align:center">${t("MouseForge isn't running.<br>Start MouseForge.exe again.")}</div>`; return; }
+  await pollActive(); jumpToActive();
+  render();
+  checkUpdate();
+})();
+</script>
+</body>
+</html>

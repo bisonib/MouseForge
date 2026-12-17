@@ -1,0 +1,41 @@
+# Builds MouseForge.exe and publishes it as a GitHub release.
+# To release a new version, push a tag like v1.6.0 (see CLAUDE.md).
+name: Build and release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Install the tool that adds the app icon
+        run: sudo apt-get update && sudo apt-get install -y binutils-mingw-w64-x86-64
+
+      - name: Build MouseForge.exe
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          sed -E "s/[0-9]+,[0-9]+,[0-9]+,0/${MA},${MI},${PA:-0},0/g; s/\"[0-9]+\.[0-9]+\.[0-9]+\"/\"${VERSION}\"/g" rsrc.rc > rsrc.gen.rc
+          x86_64-w64-mingw32-windres --preprocessor=cat -O coff -i rsrc.gen.rc -o rsrc_windows_amd64.syso
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -X main.appVersion=${VERSION}" -o MouseForge.exe .
+          zip MouseForge.zip MouseForge.exe
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" MouseForge.zip \
+            --title "MouseForge ${GITHUB_REF_NAME}" \
+            --notes-file .github/release-notes.md \
+            --generate-notes

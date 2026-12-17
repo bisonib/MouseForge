@@ -1,0 +1,4 @@
+*.exe
+*.syso
+*.zip
+rsrc.gen.rc

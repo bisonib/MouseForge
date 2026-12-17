@@ -1,0 +1,75 @@
+# MouseForge — notes for Claude Code
+
+MouseForge is a Windows 11 mouse button remapper (an X-Mouse Button Control replacement) written in
+**pure Go, standard library only** (no cgo, no third-party modules). It was first called ButtonForge.
+
+## Who it's for / how to work with the owner
+
+- The owner is not a programmer. Explain things in plain words, step by step, no jargon. Don't ask them to
+  run terminal commands unless there's no other way, and then give exact steps.
+- They use a Razer mouse whose side buttons are mapped in Razer Synapse to key combos (e.g. Ctrl+Alt+F1).
+- The UI must stay **bilingual (English + Brazilian Portuguese)**. Every user-visible string goes through `t()`
+  in `ui/index.html` and needs an entry in the `PT` dictionary. Tray menu / message boxes use `tr(en, pt)` in Go.
+
+## Layout
+
+| File | What it does |
+|---|---|
+| `main.go` | Startup: single-instance mutex, loads config, starts the HTTP UI server, installs hooks, tray, message loop |
+| `win32.go` | Win32 DLL procs, structs (sized for 64-bit), constants |
+| `hooks.go` | Low-level mouse + keyboard hooks (`WH_MOUSE_LL`/`WH_KEYBOARD_LL`), "Learn" mode, emergency pause Ctrl+Shift+Alt+P |
+| `actions.go` | Executes actions on a worker goroutine: `SendInput` keys/text/mouse, macros, launching programs |
+| `keys.go` | Key names ↔ virtual-key codes, combo parsing/normalizing ("Ctrl+Shift+T") |
+| `config.go` | Config types, load/save to `%APPDATA%\MouseForge\config.json`, compiled lookup table for the hooks, foreground-exe detection |
+| `activeapp.go` | Tracks which app is in front (for the "Now using…" bar), language helpers `tr()` |
+| `server.go` | Local HTTP server on 127.0.0.1 (random port, random token in the URL path) serving the UI + JSON API; opens the UI as an Edge `--app` window; start-with-Windows registry entry |
+| `update.go` | Asks the GitHub API for the latest release; Download button only opens the release page |
+| `tray.go` | Hidden window + tray icon + right-click menu |
+| `ui/index.html` | The whole settings UI (HTML/CSS/JS in one file, embedded with `go:embed`) |
+| `assets/` | Icons (embedded) |
+| `rsrc.rc` | Exe icon + version info, compiled with windres into a `.syso` |
+
+Key design points:
+- Hook callbacks must return fast: they only look up the mapping and queue a job; `actions.go` does the work.
+- Our own injected input is tagged with `injectedMarker` in `dwExtraInfo` so the hooks ignore it.
+- Physical modifier state is tracked in `physDown` (from real key events) because `GetAsyncKeyState`
+  is wrong right after we inject releases.
+- A profile's mappings override the Default profile only for the buttons it sets; an app belongs to the
+  first enabled profile that lists it.
+- Opening the settings window uses `FindWindow(nil, "MouseForge")` to focus an existing window, so the page
+  `<title>` must stay exactly `MouseForge`.
+
+## Building
+
+From the Linux cloud environment (or Windows with Go installed):
+
+```
+GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui" -o MouseForge.exe .
+```
+
+Optional icon: `x86_64-w64-mingw32-windres --preprocessor=cat -O coff -i rsrc.rc -o rsrc_windows_amd64.syso` before building.
+Check the code compiles with `GOOS=windows go vet ./...` (warnings about `unsafe.Pointer` misuse in hook callbacks are expected).
+
+To check UI changes without Windows: open `ui/index.html` directly as a file (`file://`). It switches to a mock
+mode with sample data (`?lang=pt` for Portuguese), which works with a headless browser for screenshots.
+
+## Releasing a new version
+
+GitHub Actions (`.github/workflows/release.yml`) builds `MouseForge.exe` and publishes a release whenever a
+tag like `v1.6.0` is pushed. The version number comes from the tag (injected into `appVersion`), so:
+
+1. Merge the changes into `main`.
+2. Create and push a tag: `git tag v1.6.0 && git push origin v1.6.0` (always higher than the last release).
+3. The app's update check shows the new version to everyone running an older one.
+
+## Lessons learned — don't repeat these
+
+- **Windows Defender** already quarantined the app once as "Suspicious Behavior" (keyboard hook + input injection +
+  local server + launching programs + an unsigned exe). Avoid adding features that make it look more like malware:
+  - no hiding/replacing the system cursor (a removed "Force cursor" feature that used `MagShowSystemCursor` was a likely trigger),
+  - no self-updating that downloads and runs executables (the update check only opens the browser),
+  - keep the server bound to 127.0.0.1 with the token, and don't strip the binary (`-s -w` made detection more likely).
+- **Plain-key side buttons**: if a side button sends a plain key like "3", games still see it even though the hook blocks it.
+  The UI warns about this; the fix is a Synapse combo like Ctrl+Alt+F3.
+- Programs running as administrator don't receive remapped input unless MouseForge also runs as admin.
+- Removed features (on request): custom mouse cursor, Naga-style mouse picture with side-button views.
