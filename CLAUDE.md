@@ -55,12 +55,17 @@ mode with sample data (`?lang=pt` for Portuguese), which works with a headless b
 
 ## Releasing a new version
 
-GitHub Actions (`.github/workflows/release.yml`) builds `MouseForge.exe` and publishes a release whenever a
-tag like `v1.6.0` is pushed. The version number comes from the tag (injected into `appVersion`), so:
+GitHub Actions (`.github/workflows/release.yml`) builds `MouseForge.exe` and attaches `MouseForge.zip` to a
+release whenever a release is **published**. The version number comes from the release's tag (injected into
+`appVersion`), so:
 
 1. Merge the changes into `main`.
-2. Create and push a tag: `git tag v1.6.0 && git push origin v1.6.0` (always higher than the last release).
-3. The app's update check shows the new version to everyone running an older one.
+2. Publish a release with a new tag, always higher than the last one (e.g. `v1.6.0`):
+   `gh release create v1.6.0 --target main --title "MouseForge v1.6.0" --notes "What changed…"`,
+   or on GitHub: Releases → Draft a new release → choose a tag → "Create new tag on publish" → Publish.
+   (Pushing a tag with git may be blocked from cloud sessions; creating the release does the tagging.)
+3. A few minutes later the build attaches MouseForge.zip, and the app's update check shows the new version
+   to everyone running an older one.
 
 ## Lessons learned — don't repeat these
 
@@ -72,4 +77,5 @@ tag like `v1.6.0` is pushed. The version number comes from the tag (injected int
 - **Plain-key side buttons**: if a side button sends a plain key like "3", games still see it even though the hook blocks it.
   The UI warns about this; the fix is a Synapse combo like Ctrl+Alt+F3.
 - Programs running as administrator don't receive remapped input unless MouseForge also runs as admin.
+- Write release notes in plain words, English and Portuguese, saying what changed for the user.
 - Removed features (on request): custom mouse cursor, Naga-style mouse picture with side-button views.
