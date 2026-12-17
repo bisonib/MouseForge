@@ -138,6 +138,11 @@ var (
 )
 
 func notePress(trig string) {
+	// Left click is how you use the settings window itself, so flashing it on
+	// every click would be noise.
+	if trig == "Left" {
+		return
+	}
 	if time.Now().UnixNano() < pressWatchUntil.Load() {
 		pressTrig.Store(&trig)
 		pressSeq.Add(1)
