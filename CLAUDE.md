@@ -50,7 +50,7 @@ Key design points:
   on/off, Test and a learned button's key combo live under "Advanced settings"; "Apply changes" is enabled only when
   something changed. Detect button is a dialog (listen → detected → name it → action picker opens). First launch shows
   a short welcome only when there are no mappings at all (`ui.onboarded`); the "Click a mouse button…" hint hides once
-  two buttons are set or when dismissed (`ui.hintHidden`). The editor's width can be dragged (`ui.inspW`).
+  two buttons are set or when dismissed (`ui.hintHidden`). The editor's width can be dragged (`ui.inspW`), and so can the sidebar's (`ui.sideW`, 200–320 px, never squeezing the middle below ~540 px); double-click either edge to reset.
   `api/apps` also returns each exe's full `path` (for "Launch application → Choose an open app").
 - The mouse picture (approved design, Dec 2026) is the supplied artwork in `MouseForge-v2/` (originals, overlay SVGs,
   `regions.json`, reference screenshot, `preview.html`). The app uses `assets/mouse-top.png` / `assets/mouse-side.png`, which are

@@ -142,11 +142,12 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
    Shell — sidebar · workspace · editor
    ===================================================================== */
 .shell{display:grid;grid-template-columns:var(--side-w) minmax(0,1fr) var(--insp-w);height:100vh;transition:grid-template-columns var(--dur-slow) var(--ease)}
+.shell{--side-w:var(--side-user,224px)}
 .shell.collapsed{--side-w:64px}
 .shell.resizing{transition:none;user-select:none;cursor:col-resize}
 
 /* ---------- left sidebar ---------- */
-.side{background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.side{position:relative;background:var(--side);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
 .brand{display:flex;align-items:center;gap:10px;height:56px;padding:0 var(--s2) 0 var(--s4);flex:none}
 .brand img{width:26px;height:26px;border-radius:7px;flex:none}
 .brand .nm{font:650 15px/1 var(--font-display);letter-spacing:-.01em;white-space:nowrap}
@@ -286,6 +287,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:none}
 
 /* ---------- right editor ---------- */
 .insp{position:relative;background:var(--side);border-left:1px solid var(--border);display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden}
+.sgrip{position:absolute;right:0;top:0;bottom:0;width:7px;cursor:col-resize;z-index:5}
+.sgrip:hover,.resizing .sgrip{background:linear-gradient(90deg, transparent 5px, var(--accent) 5px, var(--accent) 7px)}
+.collapsed .sgrip{display:none}
 .grip{position:absolute;left:-3px;top:0;bottom:0;width:7px;cursor:col-resize;z-index:5}
 .grip:hover,.resizing .grip{background:linear-gradient(90deg, transparent 3px, var(--accent) 3px, var(--accent) 4px, transparent 4px)}
 .insp-head{display:flex;align-items:flex-start;gap:var(--s3);padding:var(--s5) var(--s4) var(--s4);flex:none}
@@ -496,7 +500,7 @@ const PT = {
   "Apps":"Apps", "Search apps":"Buscar apps", "Add app":"Adicionar app", "Global":"Global", "All apps":"Todos os apps",
   "Default (all apps)":"Padrão (todos os apps)", "No apps yet":"Nenhum app ainda", "No apps match your search.":"Nenhum app encontrado.",
   "Collapse sidebar":"Recolher barra lateral", "Expand sidebar":"Expandir barra lateral", "Settings & help":"Configurações e ajuda",
-  "Remapping is paused":"O remapeamento está pausado", "On — click to turn off for this app":"Ligado — clique para desligar neste app",
+  "Drag to resize · double-click to reset":"Arraste para mudar a largura · clique duas vezes para voltar ao normal", "Remapping is paused":"O remapeamento está pausado", "On — click to turn off for this app":"Ligado — clique para desligar neste app",
   "Off — click to turn on for this app":"Desligado — clique para ligar neste app", "Turn on/off for {0}":"Ligar/desligar para {0}",
   "{0} is on":"{0} ligado", "{0} is off":"{0} desligado", "Press a mouse button to find it in the list or add it":"Aperte um botão do mouse para achá-lo na lista ou adicioná-lo",
   "Remapping on":"Remapeamento ligado", "Remapping paused":"Remapeamento pausado", "Buttons are remapped":"Botões remapeados",
@@ -965,9 +969,16 @@ function setPref(k, v){ ui()[k] = v; applyTheme(); applyLayout(); save(); }
 function applyLayout(){
   $("#shell").classList.toggle("collapsed", !!ui().collapsed || innerWidth < 1100);
   const w = +ui().inspW; if (w) $("#shell").style.setProperty("--insp-w", Math.max(300, Math.min(440, w))+"px");
+  const sw = +ui().sideW; if (sw) $("#shell").style.setProperty("--side-user", sideClamp(sw)+"px");
 }
 addEventListener("resize", ()=>{ applyLayout(); if (innerWidth>920) closeDrawer(); });
 function narrow(){ return innerWidth <= 920; }
+const SIDE_MIN = 200, SIDE_MAX = 320;
+// keep at least ~540px for the mouse picture and the list in the middle
+function sideClamp(w){
+  const insp = narrow() ? 0 : ($("#insp")?.offsetWidth || 340);
+  return Math.round(Math.max(SIDE_MIN, Math.min(SIDE_MAX, innerWidth - insp - 540, w)));
+}
 
 /* =====================================================================
    Render — sidebar, header, mouse, list (the editor is separate so
@@ -1013,7 +1024,9 @@ function renderSide(){
     </div>
     <div class="side-foot">
       <button class="navbtn" data-act="settings" title="${esc(t("Settings & help"))}">${ic("settings")}<span>${t("Settings & help")}</span></button>
-    </div>`;
+    </div>
+    <div class="sgrip" id="sgrip" title="${esc(t("Drag to resize · double-click to reset"))}"></div>`;
+  wireSideGrip();
 }
 
 // slim line above the header: update notice (only when there is one) and the app in front
@@ -1176,10 +1189,10 @@ function closeDrawer(){ $("#insp").classList.remove("open"); $("#scrim").classLi
 
 function renderInsp(animate){
   const el = $("#insp");
-  if (!sel || !ed) el.innerHTML = `<div class="grip" id="grip"></div><div class="insp-empty"><div class="art">${ic("pointer","s20")}</div><h3>${t("Select a button")}</h3><p>${t("Click a button on the mouse or in the list to change what it does.")}</p>
+  if (!sel || !ed) el.innerHTML = `<div class="grip" id="grip" title="${esc(t("Drag to resize · double-click to reset"))}"></div><div class="insp-empty"><div class="art">${ic("pointer","s20")}</div><h3>${t("Select a button")}</h3><p>${t("Click a button on the mouse or in the list to change what it does.")}</p>
     <button class="btn" data-act="detect" style="margin-top:8px">${ic("crosshair")}${t("Detect button")}</button></div>`;
   else {
-    el.innerHTML = `<div class="grip" id="grip"></div>` + editorHTML(); wireEditor();
+    el.innerHTML = `<div class="grip" id="grip" title="${esc(t("Drag to resize · double-click to reset"))}"></div>` + editorHTML(); wireEditor();
     if (ed.needOrig){ collectFields(); ed.orig = snap(); ed.needOrig = false; }
     updateDirty();
   }
@@ -1429,6 +1442,18 @@ function wireGrip(){
     g.addEventListener("pointermove", move); g.addEventListener("pointerup", up);
   };
   g.ondblclick = ()=>{ delete ui().inspW; $("#shell").style.removeProperty("--insp-w"); save(); };
+}
+
+function wireSideGrip(){
+  const g = $("#sgrip"); if (!g) return;
+  g.onpointerdown = e=>{
+    e.preventDefault(); g.setPointerCapture(e.pointerId);
+    const shell = $("#shell"); shell.classList.add("resizing");
+    const move = ev=>{ const w = sideClamp(ev.clientX); shell.style.setProperty("--side-user", w+"px"); ui().sideW = w; };
+    const up = ()=>{ g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); shell.classList.remove("resizing"); save(); };
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up);
+  };
+  g.ondblclick = ()=>{ delete ui().sideW; $("#shell").style.removeProperty("--side-user"); save(); };
 }
 
 /* ---------- Detect button: a focused dialog ---------- */
