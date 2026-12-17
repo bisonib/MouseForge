@@ -111,6 +111,15 @@ func startServer() error {
 	mux.HandleFunc(prefix+"api/update", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, checkForUpdate())
 	})
+	mux.HandleFunc(prefix+"api/update/install", func(w http.ResponseWriter, r *http.Request) {
+		info := checkForUpdate()
+		if r.Method != http.MethodPost || !info.Available {
+			writeJSON(w, map[string]any{"ok": false})
+			return
+		}
+		writeJSON(w, map[string]any{"ok": true})
+		go runUpdate(info)
+	})
 	mux.HandleFunc(prefix+"api/open", func(w http.ResponseWriter, r *http.Request) {
 		var req struct{ URL string }
 		readJSON(r, &req)

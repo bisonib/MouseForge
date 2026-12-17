@@ -4,7 +4,7 @@ A modern, simple mouse button remapper for Windows 11 — like X-Mouse Button Co
 unlimited extra buttons (great for Razer / MMO mice), per-app profiles, macros and a clean dark UI.
 English and Português (Brasil).
 
-**[⬇ Download the latest version](https://github.com/bisonib/MouseForge/releases/latest)** — get **MouseForge.zip**, extract it, run **MouseForge.exe**. Nothing to install.
+**[⬇ Download the latest version](https://github.com/bisonib/MouseForge/releases/latest)** — get **MouseForge.exe** and run it. Nothing to install, and it updates itself from then on.
 
 ## Features
 
@@ -14,7 +14,7 @@ English and Português (Brasil).
 - **Tap** or **hold** mode (e.g. hold a side button to hold Space)
 - **Per-app profiles** that switch automatically when you change apps
 - Runs in the system tray, optional start with Windows
-- Tells you when a new version is out (it never downloads anything by itself)
+- Updates itself: when a new version is out it asks you, and one click downloads it and restarts
 - Emergency pause anywhere: **Ctrl+Shift+Alt+P**
 
 ## Razer / MMO side buttons

@@ -23,7 +23,7 @@ MouseForge is a Windows 11 mouse button remapper (an X-Mouse Button Control repl
 | `config.go` | Config types, load/save to `%APPDATA%\MouseForge\config.json`, compiled lookup table for the hooks, foreground-exe detection |
 | `activeapp.go` | Tracks which app is in front (for the "Now using…" bar), language helpers `tr()` |
 | `server.go` | Local HTTP server on 127.0.0.1 (random port, random token in the URL path) serving the UI + JSON API; opens the UI as an Edge `--app` window; start-with-Windows registry entry |
-| `update.go` | Asks the GitHub API for the latest release; Download button only opens the release page |
+| `update.go` | Asks the GitHub API for the latest release; asks the user "Update now?" and on Yes downloads MouseForge.exe from the release, swaps it in (running exe → `.old`) and restarts with `--updated` |
 | `tray.go` | Hidden window + tray icon + right-click menu |
 | `ui/index.html` | The whole settings UI (HTML/CSS/JS in one file, embedded with `go:embed`) |
 | `assets/` | Icons (embedded) |
@@ -64,15 +64,17 @@ release whenever a release is **published**. The version number comes from the r
    `gh release create v1.6.0 --target main --title "MouseForge v1.6.0" --notes "What changed…"`,
    or on GitHub: Releases → Draft a new release → choose a tag → "Create new tag on publish" → Publish.
    (Pushing a tag with git may be blocked from cloud sessions; creating the release does the tagging.)
-3. A few minutes later the build attaches MouseForge.zip, and the app's update check shows the new version
-   to everyone running an older one.
+3. A few minutes later the build attaches MouseForge.exe and MouseForge.zip. Everyone running 1.6.0 or newer gets an
+   "Update now?" popup and updates with one click (1.5.0 and older only see the banner and download by hand).
 
 ## Lessons learned — don't repeat these
 
 - **Windows Defender** already quarantined the app once as "Suspicious Behavior" (keyboard hook + input injection +
   local server + launching programs + an unsigned exe). Avoid adding features that make it look more like malware:
   - no hiding/replacing the system cursor (a removed "Force cursor" feature that used `MagShowSystemCursor` was a likely trigger),
-  - no self-updating that downloads and runs executables (the update check only opens the browser),
+  - self-updating: the owner chose (Dec 2026) automatic update despite the Defender risk. Keep it limited: only after the
+    user clicks Yes, only from this repo's release assets, checked against GitHub's sha256 digest. If Defender flags the app
+    again, the fallback is the old behaviour (Download button only opens the release page),
   - keep the server bound to 127.0.0.1 with the token, and don't strip the binary (`-s -w` made detection more likely).
 - **Plain-key side buttons**: if a side button sends a plain key like "3", games still see it even though the hook blocks it.
   The UI warns about this; the fix is a Synapse combo like Ctrl+Alt+F3.

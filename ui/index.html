@@ -373,8 +373,9 @@ const PT = {
   "Now using <b>{0}</b> → <b>{1}</b> profile":"Usando agora <b>{0}</b> → perfil <b>{1}</b>", "＋ Make a profile for {0}":"＋ Criar perfil para {0}", "Show it":"Mostrar",
   // settings
   "Language":"Idioma",
-  "<b>MouseForge {0}</b> is available — you have {1}.":"<b>MouseForge {0}</b> está disponível — você tem a {1}.", "Download":"Baixar", "Later":"Depois",
-  "Check for updates":"Procurar atualizações", "When MouseForge opens, it checks GitHub for a newer version and tells you here. It never downloads anything by itself.":"Quando o MouseForge abre, ele verifica no GitHub se existe uma versão nova e avisa aqui. Ele nunca baixa nada sozinho.",
+  "<b>MouseForge {0}</b> is available — you have {1}.":"<b>MouseForge {0}</b> está disponível — você tem a {1}.", "Update now":"Atualizar agora", "Later":"Depois",
+  "Downloading the update… MouseForge will restart by itself in a few seconds.":"Baixando a atualização… O MouseForge vai reiniciar sozinho em alguns segundos.",
+  "Check for updates":"Procurar atualizações", "When a new version comes out, MouseForge asks if you want to update. If you say yes, it downloads it from GitHub and restarts by itself.":"Quando sai uma versão nova, o MouseForge pergunta se você quer atualizar. Se disser sim, ele baixa do GitHub e reinicia sozinho.",
   "Project page":"Página do projeto", "Download new versions and share MouseForge with friends.":"Baixe versões novas e compartilhe o MouseForge com amigos.", "Open":"Abrir",
   "You have the latest version":"Você está com a versão mais nova", "Checking…":"Verificando…", "Check now":"Verificar agora", "Start with Windows":"Iniciar com o Windows", "Runs quietly in the system tray when you sign in.":"Roda discretamente na bandeja do sistema quando você entra no Windows.",
   "Follow the app you're using":"Seguir o app em uso", "When you open this window, it jumps to the profile of the app you were just using.":"Ao abrir esta janela, ela vai direto para o perfil do app que você estava usando.",
@@ -936,7 +937,7 @@ function openSettings(){
   const L = state.config.language || "en";
   $("#setBody").innerHTML = `
     <div class="setrow"><div><b>${t("Language")}</b></div><div class="seg" style="flex:none"><button data-lang="en" class="${L==="en"?"sel":""}">English</button><button data-lang="pt" class="${L==="pt"?"sel":""}">Português</button></div></div>
-    <div class="setrow"><div><b>${t("Check for updates")}</b><small>${t("When MouseForge opens, it checks GitHub for a newer version and tells you here. It never downloads anything by itself.")}</small></div><label class="sw"><input type="checkbox" id="updSw" ${state.config.updateCheck!==false?"checked":""}><span></span></label></div>
+    <div class="setrow"><div><b>${t("Check for updates")}</b><small>${t("When a new version comes out, MouseForge asks if you want to update. If you say yes, it downloads it from GitHub and restarts by itself.")}</small></div><label class="sw"><input type="checkbox" id="updSw" ${state.config.updateCheck!==false?"checked":""}><span></span></label></div>
     <div class="setrow"><div><b>${t("Project page")}</b><small>${t("Download new versions and share MouseForge with friends.")}<br>${esc(state.repo||"")}</small></div><button class="btn sm" id="repoBtn">${t("Open")}</button></div>
     <div class="setrow"><div><b>${t("Start with Windows")}</b><small>${t("Runs quietly in the system tray when you sign in.")}</small></div><label class="sw"><input type="checkbox" id="startSw" ${state.startup?"checked":""}><span></span></label></div>
     <div class="setrow"><div><b>${t("Follow the app you're using")}</b><small>${t("When you open this window, it jumps to the profile of the app you were just using.")}</small></div><label class="sw"><input type="checkbox" id="followSw" ${followOn()?"checked":""}><span></span></label></div>
@@ -963,9 +964,13 @@ async function checkUpdate(){
 function renderUpd(){
   const bar = $("#updbar");
   if (!upd || !upd.available || updDismissed || state.config.updateCheck===false){ bar.style.display="none"; return; }
-  bar.innerHTML = `<span>⬆</span><span class="sp">${t("<b>MouseForge {0}</b> is available — you have {1}.", esc(upd.latest), esc(upd.current))}</span><button class="btn sm primary" id="updGo">${t("Download")}</button><button class="btn sm ghost" id="updLater">${t("Later")}</button>`;
+  bar.innerHTML = `<span>⬆</span><span class="sp">${t("<b>MouseForge {0}</b> is available — you have {1}.", esc(upd.latest), esc(upd.current))}</span><button class="btn sm primary" id="updGo">${t("Update now")}</button><button class="btn sm ghost" id="updLater">${t("Later")}</button>`;
   bar.style.display = "flex";
-  $("#updGo").onclick = ()=>api("open",{url:upd.url});
+  $("#updGo").onclick = async ()=>{
+    const r = await api("update/install",{}).catch(()=>null);
+    if (r && r.ok){ $("#updGo").disabled = true; toast(t("Downloading the update… MouseForge will restart by itself in a few seconds.")); }
+    else api("open",{url:upd.url});
+  };
   $("#updLater").onclick = ()=>{ updDismissed = true; renderUpd(); };
 }
 

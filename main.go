@@ -17,7 +17,19 @@ func init() {
 }
 
 func main() {
-	_, _, err := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(utf16Ptr("Local\\MouseForgeSingleInstance"))))
+	justUpdated := false
+	for _, a := range os.Args[1:] {
+		if a == "--updated" {
+			justUpdated = true
+		}
+	}
+	mtx, _, err := pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(utf16Ptr("Local\\MouseForgeSingleInstance"))))
+	// Right after an update the old copy may still be closing: wait for it.
+	for i := 0; justUpdated && err == syscall.Errno(183) && i < 100; i++ {
+		pCloseHandle.Call(mtx)
+		time.Sleep(200 * time.Millisecond)
+		mtx, _, err = pCreateMutexW.Call(0, 0, uintptr(unsafe.Pointer(utf16Ptr("Local\\MouseForgeSingleInstance"))))
+	}
 	if err == syscall.Errno(183) { // ERROR_ALREADY_EXISTS: already running → just open its window
 		if h, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(utf16Ptr("MouseForgeTray"))), 0); h != 0 {
 			pPostMessageW.Call(h, WM_OPENUI, 0, 0)
@@ -50,6 +62,11 @@ func main() {
 	}
 	createTrayWindow()
 	go activeAppWatcher()
+	go cleanupOldVersion()
+	if justUpdated {
+		go messageBox(tr("MouseForge was updated to version ", "O MouseForge foi atualizado para a versão ")+appVersion+".", "MouseForge")
+	}
+	go updateWatcher()
 
 	startHidden := false
 	for _, a := range os.Args[1:] {
