@@ -44,6 +44,9 @@ type Config struct {
 	FollowActive *bool     `json:"followActive,omitempty"`
 	UpdateCheck  *bool     `json:"updateCheck,omitempty"` // look for new versions on GitHub // settings window jumps to the app you're using
 	Profiles     []Profile `json:"profiles"`              // Profiles[0] is always the Default profile
+	// UI holds settings-window preferences (theme, accent colour, collapsed sidebar…).
+	// Only the UI reads it; it's stored as-is.
+	UI json.RawMessage `json:"ui,omitempty"`
 }
 
 // compiled is a fast lookup table the hooks read on every click.
@@ -189,6 +192,7 @@ func (c *compiled) lookup(trigger string) *Mapping {
 var (
 	exeCacheMu sync.Mutex
 	exeCache   = map[uint32]string{}
+	exePaths   = map[string]string{} // exe name -> full path, for app icons
 )
 
 func foregroundExe() string {
@@ -211,8 +215,12 @@ func exeOfWindow(hwnd uintptr) string {
 	if ok {
 		return name
 	}
-	name = strings.ToLower(filepath.Base(processPath(pid)))
+	full := processPath(pid)
+	name = strings.ToLower(filepath.Base(full))
 	exeCacheMu.Lock()
+	if full != "" {
+		exePaths[name] = full
+	}
 	if len(exeCache) > 500 {
 		exeCache = map[uint32]string{}
 	}

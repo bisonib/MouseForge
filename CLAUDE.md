@@ -25,6 +25,7 @@ MouseForge is a Windows 11 mouse button remapper (an X-Mouse Button Control repl
 | `server.go` | Local HTTP server on 127.0.0.1 (random port, random token in the URL path) serving the UI + JSON API; opens the UI as an Edge `--app` window; start-with-Windows registry entry |
 | `update.go` | Asks the GitHub API for the latest release; asks the user "Update now?" and on Yes downloads MouseForge.exe from the release, swaps it in (running exe → `.old`) and restarts with `--updated` |
 | `tray.go` | Hidden window + tray icon + right-click menu |
+| `icons.go` | App icons for the UI (`api/icon?exe=…`): extracts the exe's icon as PNG, using paths remembered in `exePaths` |
 | `ui/index.html` | The whole settings UI (HTML/CSS/JS in one file, embedded with `go:embed`) |
 | `assets/` | Icons (embedded) |
 | `rsrc.rc` | Exe icon + version info, compiled with windres into a `.syso` |
@@ -36,6 +37,12 @@ Key design points:
   is wrong right after we inject releases.
 - A profile's mappings override the Default profile only for the buttons it sets; an app belongs to the
   first enabled profile that lists it.
+- The settings UI (redesigned Dec 2026) is a three-column workspace: sidebar (profiles) · center (interactive mouse
+  picture + button table) · right inspector (edits the selected button in place, also the "Detect button" flow).
+  Colours/sizes are CSS tokens at the top of `ui/index.html`; dark/light/system theme and accent colour live in
+  `config.ui` (a raw JSON blob only the UI reads). Icons are inline Lucide SVGs (no downloads — the app works offline).
+  The mouse picture lights up buttons as they're pressed by polling `api/pressed` (only while the window is focused;
+  the hooks record presses with two atomic stores, and only while the UI is asking).
 - Opening the settings window uses `FindWindow(nil, "MouseForge")` to focus an existing window, so the page
   `<title>` must stay exactly `MouseForge`.
 
@@ -51,7 +58,8 @@ Optional icon: `x86_64-w64-mingw32-windres --preprocessor=cat -O coff -i rsrc.rc
 Check the code compiles with `GOOS=windows go vet ./...` (warnings about `unsafe.Pointer` misuse in hook callbacks are expected).
 
 To check UI changes without Windows: open `ui/index.html` directly as a file (`file://`). It switches to a mock
-mode with sample data (`?lang=pt` for Portuguese), which works with a headless browser for screenshots.
+mode with sample data (`?lang=pt` for Portuguese, `&theme=light`, `&accent=blue|emerald|red|amber|mono`, `&upd` to show the
+update bar), which works with a headless browser for screenshots. "Detect button" pretends to detect Ctrl+Alt+F2 in this mode.
 
 ## Releasing a new version
 

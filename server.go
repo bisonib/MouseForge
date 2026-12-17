@@ -125,6 +125,20 @@ func startServer() error {
 		readJSON(r, &req)
 		writeJSON(w, map[string]any{"ok": openProjectPage(req.URL)})
 	})
+	mux.HandleFunc(prefix+"api/pressed", func(w http.ResponseWriter, r *http.Request) {
+		seq, trig := pressedSnapshot()
+		writeJSON(w, map[string]any{"seq": seq, "trigger": trig})
+	})
+	mux.HandleFunc(prefix+"api/icon", func(w http.ResponseWriter, r *http.Request) {
+		png := appIconPNG(r.URL.Query().Get("exe"))
+		if png == nil {
+			http.NotFound(w, r)
+			return
+		}
+		w.Header().Set("Content-Type", "image/png")
+		w.Header().Set("Cache-Control", "max-age=86400")
+		w.Write(png)
+	})
 	mux.HandleFunc(prefix+"api/apps", func(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, runningApps())
 	})

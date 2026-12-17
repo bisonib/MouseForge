@@ -128,10 +128,38 @@ func mouseProc(nCode, wParam, lParam uintptr) uintptr {
 	return r
 }
 
+// ---- Live "button pressed" signal for the settings window's mouse picture ----
+// Only recorded while the settings window is asking (it polls api/pressed), and it's
+// just two atomic stores, so it adds nothing noticeable to the hooks.
+var (
+	pressSeq        atomic.Uint64
+	pressTrig       atomic.Pointer[string]
+	pressWatchUntil atomic.Int64
+)
+
+func notePress(trig string) {
+	if time.Now().UnixNano() < pressWatchUntil.Load() {
+		pressTrig.Store(&trig)
+		pressSeq.Add(1)
+	}
+}
+
+func pressedSnapshot() (uint64, string) {
+	pressWatchUntil.Store(time.Now().Add(2 * time.Second).UnixNano())
+	t := ""
+	if p := pressTrig.Load(); p != nil {
+		t = *p
+	}
+	return pressSeq.Load(), t
+}
+
 func handleMouse(msg uint32, info *MSLLHOOKSTRUCT) bool {
 	trig, down, wheel := classifyMouse(msg, info)
 	if trig == "" {
 		return false
+	}
+	if down || wheel {
+		notePress(trig)
 	}
 	if !down && !wheel {
 		if m, ok := mouseHeld[trig]; ok {
@@ -236,6 +264,7 @@ func handleKey(msg uint32, info *KBDLLHOOKSTRUCT) bool {
 	if !c.keyTrigs[trig] {
 		return false
 	}
+	notePress(trig)
 	m := c.lookup(trig)
 	if m == nil {
 		return false
