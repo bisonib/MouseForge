@@ -592,6 +592,7 @@ const PT = {
   "Appearance":"Aparência", "Theme":"Tema", "Dark":"Escuro", "Light":"Claro", "System":"Sistema", "Accent color":"Cor de destaque",
   "Lavender":"Lavanda", "Electric blue":"Azul elétrico", "Emerald":"Esmeralda", "Signal red":"Vermelho sinal", "Amber":"Âmbar", "Monochrome":"Monocromático",
   "Compact sidebar":"Barra lateral compacta", "Shows only icons in the left menu.":"Mostra só os ícones no menu da esquerda.",
+  "Light up buttons when pressed":"Acender os botões ao apertar", "While this window is open, the mouse picture flashes each button you press.":"Com esta janela aberta, a imagem do mouse pisca cada botão que você aperta.",
   "General":"Geral", "Help":"Ajuda", "Language":"Idioma", "Done":"Pronto", "Quit MouseForge":"Fechar o MouseForge",
   "Check for updates":"Procurar atualizações", "When a new version comes out, MouseForge asks if you want to update. If you say yes, it downloads it from GitHub and restarts by itself.":"Quando sai uma versão nova, o MouseForge pergunta se você quer atualizar. Se disser sim, ele baixa do GitHub e reinicia sozinho.",
   "Project page":"Página do projeto", "Download new versions and share MouseForge with friends.":"Baixe versões novas e compartilhe o MouseForge com amigos.",
@@ -1131,7 +1132,7 @@ function pulse(tr){
 }
 let pressSeq = -1;
 async function pollPressed(){
-  if (MOCK || document.hidden || !document.hasFocus()) return;
+  if (MOCK || !ui().pressFlash || document.hidden || !document.hasFocus()) return;
   try{
     const r = await api("pressed");
     if (pressSeq >= 0 && r.seq !== pressSeq && r.trigger) pulse(r.trigger);
@@ -1731,6 +1732,7 @@ function openSettings(){
       ${row(t("Theme"), "", `<div class="seg">${[["dark","moon","Dark"],["light","sun","Light"],["system","monitor","System"]].map(([k,i,l])=>`<button data-theme-set="${k}" class="${theme===k?"sel":""}">${ic(i,"s14")}${t(l)}</button>`).join("")}</div>`)}
       ${row(t("Accent color"), esc(t((ACCENTS.find(a=>a.k===acc)||ACCENTS[0]).name)), `<div class="swatches">${ACCENTS.map(a=>`<button class="swatch ${acc===a.k?"sel":""}" data-accent="${a.k}" style="--c:${a[eff]}" title="${esc(t(a.name))}" aria-label="${esc(t(a.name))}"></button>`).join("")}</div>`)}
       ${row(t("Compact sidebar"), t("Shows only icons in the left menu."), sw("colSw", !!ui().collapsed))}
+      ${row(t("Light up buttons when pressed"), t("While this window is open, the mouse picture flashes each button you press."), sw("flashSw", !!ui().pressFlash))}
     </div>
     <div class="set-sec"><h4>${t("Help")}</h4>
       ${row(t("Introduction"), t("A quick look at how MouseForge works."), `<button class="btn sm" id="introBtn">${ic("sparkle","s14")}${t("Show")}</button>`)}
@@ -1750,6 +1752,7 @@ function openSettings(){
     d.querySelectorAll("[data-theme-set]").forEach(b=>b.onclick=()=>{ setPref("theme", b.dataset.themeSet); reopenSettings(); });
     d.querySelectorAll("[data-accent]").forEach(b=>b.onclick=()=>{ setPref("accent", b.dataset.accent); reopenSettings(); });
     d.querySelector("#colSw").onchange = e=>{ setPref("collapsed", e.target.checked); renderSide(); };
+    d.querySelector("#flashSw").onchange = e=>{ setPref("pressFlash", e.target.checked); pressSeq = -1; };
     d.querySelector("#updSw").onchange = e=>{ state.config.updateCheck = e.target.checked; save(); if (e.target.checked) checkUpdate(); else { upd=null; renderTop(); } };
     d.querySelector("#repoBtn").onclick = ()=>api("open",{url:state.repo});
     d.querySelector("#followSw").onchange = e=>{ state.config.followActive = e.target.checked; save(e.target.checked?t("Will follow the app you're using"):t("Won't follow apps")); };

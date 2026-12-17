@@ -14,8 +14,8 @@ import (
 )
 
 // App icons for the settings window: the icon of a program's .exe, as a PNG.
-// We only know where an exe lives once one of its windows has been seen
-// (see exePaths in config.go), so apps that haven't run yet get a letter instead.
+// Where an exe lives comes from its open windows, Windows' App Paths list, or the
+// remembered paths in apppaths.json (see apppaths.go); otherwise the app gets a letter.
 
 var (
 	gdiDLL              = syscall.NewLazyDLL("gdi32.dll")
@@ -86,7 +86,16 @@ func appIconPNG(exe string) []byte {
 		exeCacheMu.Unlock()
 	}
 	if path == "" {
-		return nil // not seen yet: try again another time
+		// Not open right now: ask Windows where it's installed (works for Chrome, Edge, Photoshop…).
+		if path = registryAppPath(exe); path != "" {
+			exeCacheMu.Lock()
+			exePaths[exe] = path
+			exeCacheMu.Unlock()
+			exePathsDirty.Store(true)
+		}
+	}
+	if path == "" {
+		return nil // not found yet: try again another time
 	}
 	b := extractIconPNG(path, 48)
 	iconMu.Lock()

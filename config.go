@@ -218,8 +218,9 @@ func exeOfWindow(hwnd uintptr) string {
 	full := processPath(pid)
 	name = strings.ToLower(filepath.Base(full))
 	exeCacheMu.Lock()
-	if full != "" {
+	if full != "" && exePaths[name] != full {
 		exePaths[name] = full
+		exePathsDirty.Store(true)
 	}
 	if len(exeCache) > 500 {
 		exeCache = map[uint32]string{}

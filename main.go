@@ -38,6 +38,8 @@ func main() {
 	}
 
 	loadConfig()
+	loadExePaths()
+	go exePathsSaver()
 	resetCursors()
 	go worker()
 	go func() { // forget cached process names now and then (process ids get reused)

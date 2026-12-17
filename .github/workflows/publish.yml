@@ -1,0 +1,60 @@
+# Publishes a new release automatically when the VERSION file changes on main.
+# Turned on by the owner (Dec 2026) so new versions can be published without the GitHub website.
+# To release: put the new version number in VERSION (e.g. 1.7.2), describe the changes in
+# RELEASE_NOTES.md (English + Portuguese), and push to main.
+name: Publish new version
+
+on:
+  push:
+    branches: [main]
+    paths: [VERSION]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the version number
+        id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="$(tr -d ' \r\n' < VERSION)"
+          VERSION="${VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "VERSION must look like 1.7.2"; exit 1; fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION is already published, nothing to do."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-go@v5
+        if: steps.v.outputs.skip != 'true'
+        with:
+          go-version-file: go.mod
+
+      - name: Build MouseForge.exe
+        if: steps.v.outputs.skip != 'true'
+        env:
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          sudo apt-get update && sudo apt-get install -y binutils-mingw-w64-x86-64
+          IFS=. read -r MA MI PA <<< "$VERSION"
+          sed -E "s/[0-9]+,[0-9]+,[0-9]+,0/${MA},${MI},${PA:-0},0/g; s/\"[0-9]+\.[0-9]+\.[0-9]+\"/\"${VERSION}\"/g" rsrc.rc > rsrc.gen.rc
+          x86_64-w64-mingw32-windres --preprocessor=cat -O coff -i rsrc.gen.rc -o rsrc_windows_amd64.syso
+          GOOS=windows GOARCH=amd64 go build -trimpath -ldflags "-H windowsgui -X main.appVersion=${VERSION}" -o MouseForge.exe .
+          zip MouseForge.zip MouseForge.exe
+
+      - name: Publish the release
+        if: steps.v.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.v.outputs.version }}
+        run: |
+          { cat .github/release-notes.md; echo; echo "---"; echo; cat RELEASE_NOTES.md 2>/dev/null; } > notes.md
+          gh release create "v$VERSION" MouseForge.exe MouseForge.zip \
+            --target "$GITHUB_SHA" --title "MouseForge v$VERSION" --notes-file notes.md --latest

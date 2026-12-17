@@ -79,17 +79,16 @@ update bar), which works with a headless browser for screenshots. "Detect button
 
 ## Releasing a new version
 
-GitHub Actions (`.github/workflows/release.yml`) builds `MouseForge.exe` and attaches `MouseForge.zip` to a
-release whenever a release is **published**. The version number comes from the release's tag (injected into
-`appVersion`), so:
+Publishing is automatic (the owner turned this on in Dec 2026): `.github/workflows/publish.yml` builds
+`MouseForge.exe` and publishes a release with MouseForge.exe and MouseForge.zip whenever the **`VERSION`** file
+changes on `main`. To release:
 
-1. Merge the changes into `main`.
-2. Publish a release with a new tag, always higher than the last one (e.g. `v1.6.0`):
-   `gh release create v1.6.0 --target main --title "MouseForge v1.6.0" --notes "What changed…"`,
-   or on GitHub: Releases → Draft a new release → choose a tag → "Create new tag on publish" → Publish.
-   (Pushing a tag with git may be blocked from cloud sessions; creating the release does the tagging.)
-3. A few minutes later the build attaches MouseForge.exe and MouseForge.zip. Everyone running 1.6.0 or newer gets an
-   "Update now?" popup and updates with one click (1.5.0 and older only see the banner and download by hand).
+1. Put the new version number in `VERSION` (e.g. `1.7.2`, always higher than the last release; just the number).
+2. Replace `RELEASE_NOTES.md` with what changed for the user, in plain words, English and Portuguese.
+3. Commit and push to `main`. A minute later the release is live, and everyone on 1.6.0 or newer gets an
+   "Update now?" popup (1.5.0 and older only see the banner and download by hand).
+
+Only bump `VERSION` when the owner asks to publish. (`release.yml` still builds releases made by hand on the GitHub website.)
 
 ## Lessons learned — don't repeat these
 
