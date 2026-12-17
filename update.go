@@ -223,7 +223,7 @@ func installUpdate(info updateInfo) error {
 
 	// Close the settings window (the new copy opens a fresh one), start the new copy, quit.
 	args := "--updated"
-	if h, _, _ := pFindWindowW.Call(0, uintptr(unsafe.Pointer(utf16Ptr("MouseForge")))); h != 0 {
+	if h := findUIWindow(); h != 0 {
 		pPostMessageW.Call(h, WM_CLOSE, 0, 0)
 	} else {
 		args += " --tray"

@@ -43,7 +43,8 @@ Key design points:
   `config.ui` (a raw JSON blob only the UI reads). Icons are inline Lucide SVGs (no downloads — the app works offline).
   The mouse picture lights up buttons as they're pressed by polling `api/pressed` (only while the window is focused;
   the hooks record presses with two atomic stores, and only while the UI is asking).
-- Opening the settings window uses `FindWindow(nil, "MouseForge")` to focus an existing window, so the page
+- Opening the settings window uses `findUIWindow()` (an Edge window, class `Chrome_WidgetWin_1`, titled "MouseForge") to focus
+  an existing one, and a fresh start closes a leftover one from an earlier run, so the page
   `<title>` must stay exactly `MouseForge`.
 
 ## Building

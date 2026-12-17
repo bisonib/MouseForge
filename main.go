@@ -75,7 +75,12 @@ func main() {
 		}
 	}
 	if !startHidden {
-		go openUI()
+		go func() {
+			closeStaleUI() // we just started, so any open settings window is from an earlier run
+			openUI()
+		}()
+	} else {
+		go closeStaleUI()
 	}
 	messageLoop()
 }

@@ -175,10 +175,33 @@ func startServer() error {
 	return nil
 }
 
+// findUIWindow finds the settings window: an Edge app window titled exactly "MouseForge".
+// The window class is checked too, so a File Explorer window showing a folder called
+// "MouseForge" is never mistaken for it.
+func findUIWindow() uintptr {
+	h, _, _ := pFindWindowW.Call(uintptr(unsafe.Pointer(utf16Ptr("Chrome_WidgetWin_1"))), uintptr(unsafe.Pointer(utf16Ptr("MouseForge"))))
+	return h
+}
+
+// closeStaleUI closes a settings window left over from an earlier run (its page can't
+// reach this copy of MouseForge), so the fresh window opens instead of the old one.
+func closeStaleUI() {
+	for i := 0; i < 20; i++ {
+		h := findUIWindow()
+		if h == 0 {
+			return
+		}
+		if i == 0 {
+			pPostMessageW.Call(h, WM_CLOSE, 0, 0)
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
 // openUI focuses the settings window if it's open, otherwise opens it
 // as a standalone app window using Microsoft Edge (built into Windows 11).
 func openUI() {
-	if h, _, _ := pFindWindowW.Call(0, uintptr(unsafe.Pointer(utf16Ptr("MouseForge")))); h != 0 {
+	if h := findUIWindow(); h != 0 {
 		if ic, _, _ := pIsIconic.Call(h); ic != 0 {
 			pShowWindow.Call(h, 9) // SW_RESTORE
 		}
