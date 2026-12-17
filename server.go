@@ -20,14 +20,22 @@ import (
 //go:embed ui/index.html
 var indexHTML []byte
 
-//go:embed assets/icon.ico
-var iconOn []byte
+// Tray icons: a light logo for a dark taskbar and a dark logo for a light one.
+//
+//go:embed assets/tray-on-dark.ico
+var trayOnDark []byte
+
+//go:embed assets/tray-off-dark.ico
+var trayOffDark []byte
+
+//go:embed assets/tray-on-light.ico
+var trayOnLight []byte
+
+//go:embed assets/tray-off-light.ico
+var trayOffLight []byte
 
 //go:embed assets/icon.png
 var iconPNG []byte
-
-//go:embed assets/icon_off.ico
-var iconOff []byte
 
 // appVersion is replaced by the real version number when GitHub builds a release.
 var appVersion = "1.5.0"
@@ -85,6 +93,7 @@ func startServer() error {
 			http.Error(w, err.Error(), 500)
 			return
 		}
+		go enforceUIMinSize(findUIWindow()) // e.g. the sidebar was just expanded
 		writeJSON(w, map[string]any{"ok": true})
 	})
 	mux.HandleFunc(prefix+"api/learn/start", func(w http.ResponseWriter, r *http.Request) {

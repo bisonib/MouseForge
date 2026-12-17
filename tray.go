@@ -27,8 +27,7 @@ const (
 
 var (
 	trayHwnd       uintptr
-	trayIconOn     uintptr
-	trayIconOff    uintptr
+	trayIcons      [2][2]uintptr // [light taskbar][remapping on]
 	taskbarCreated uintptr
 	wndProcCB      = syscall.NewCallback(wndProc)
 )
@@ -37,7 +36,13 @@ func loadIconFile(name string, data []byte) uintptr {
 	path := filepath.Join(configDir, name)
 	os.WriteFile(path, data, 0o644)
 	const IMAGE_ICON, LR_LOADFROMFILE, LR_DEFAULTSIZE = 1, 0x10, 0x40
-	h, _, _ := pLoadImageW.Call(0, uintptr(unsafe.Pointer(utf16Ptr(path))), IMAGE_ICON, 0, 0, LR_LOADFROMFILE|LR_DEFAULTSIZE)
+	const SM_CXSMICON, SM_CYSMICON = 49, 50
+	cx, _, _ := pGetSystemMetrics.Call(SM_CXSMICON) // the tray's own size, so Windows picks the sharpest image
+	cy, _, _ := pGetSystemMetrics.Call(SM_CYSMICON)
+	h, _, _ := pLoadImageW.Call(0, uintptr(unsafe.Pointer(utf16Ptr(path))), IMAGE_ICON, cx, cy, LR_LOADFROMFILE)
+	if h == 0 {
+		h, _, _ = pLoadImageW.Call(0, uintptr(unsafe.Pointer(utf16Ptr(path))), IMAGE_ICON, 0, 0, LR_LOADFROMFILE|LR_DEFAULTSIZE)
+	}
 	return h
 }
 
@@ -50,9 +55,12 @@ func createTrayWindow() {
 	trayHwnd, _, _ = pCreateWindowExW.Call(0, uintptr(unsafe.Pointer(cls)), uintptr(unsafe.Pointer(utf16Ptr("MouseForge Tray"))),
 		0, 0, 0, 0, 0, 0, 0, hInst, 0)
 	taskbarCreated, _, _ = pRegisterWindowMessageW.Call(uintptr(unsafe.Pointer(utf16Ptr("TaskbarCreated"))))
-	trayIconOn = loadIconFile("icon.ico", iconOn)
-	trayIconOff = loadIconFile("icon_off.ico", iconOff)
+	trayIcons[0][1] = loadIconFile("tray-on-dark.ico", trayOnDark)
+	trayIcons[0][0] = loadIconFile("tray-off-dark.ico", trayOffDark)
+	trayIcons[1][1] = loadIconFile("tray-on-light.ico", trayOnLight)
+	trayIcons[1][0] = loadIconFile("tray-off-light.ico", trayOffLight)
 	trayNotify(NIM_ADD)
+	watchUIWindowSize()
 }
 
 func trayData() NOTIFYICONDATAW {
@@ -63,11 +71,15 @@ func trayData() NOTIFYICONDATAW {
 	nid.UFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP
 	nid.UCallbackMessage = WM_TRAY
 	tip := tr("MouseForge — on", "MouseForge — ligado")
-	nid.HIcon = trayIconOn
+	light, on := 0, 1
+	if taskbarIsLight() {
+		light = 1
+	}
 	if c := active.Load(); c != nil && !c.enabled {
 		tip = tr("MouseForge — paused", "MouseForge — pausado")
-		nid.HIcon = trayIconOff
+		on = 0
 	}
+	nid.HIcon = trayIcons[light][on]
 	copy(nid.SzTip[:127], syscall.StringToUTF16(tip))
 	return nid
 }
@@ -126,6 +138,8 @@ func wndProc(hwnd, msg, wParam, lParam uintptr) uintptr {
 	case msg == WM_UPDATETRAY:
 		trayNotify(NIM_MODIFY)
 		return 0
+	case msg == WM_SETTINGCHANGE: // e.g. Windows switched between light and dark taskbar
+		trayNotify(NIM_MODIFY)
 	case msg == WM_OPENUI:
 		go openUI()
 		return 0
@@ -151,4 +165,19 @@ func messageLoop() {
 		pTranslateMessage.Call(uintptr(unsafe.Pointer(&msg)))
 		pDispatchMessageW.Call(uintptr(unsafe.Pointer(&msg)))
 	}
+}
+
+// taskbarIsLight reports whether Windows uses a light taskbar (Settings → Personalization →
+// Colors → "Choose your default Windows mode").
+func taskbarIsLight() bool {
+	const HKCU, KEY_READ = 0x80000001, 0x20019
+	var h uintptr
+	key := `Software\Microsoft\Windows\CurrentVersion\Themes\Personalize`
+	if r, _, _ := pRegOpenKeyExW.Call(HKCU, uintptr(unsafe.Pointer(utf16Ptr(key))), 0, KEY_READ, uintptr(unsafe.Pointer(&h))); r != 0 {
+		return false
+	}
+	defer pRegCloseKey.Call(h)
+	var v, size uint32 = 0, 4
+	r, _, _ := pRegQueryValueExW.Call(h, uintptr(unsafe.Pointer(utf16Ptr("SystemUsesLightTheme"))), 0, 0, uintptr(unsafe.Pointer(&v)), uintptr(unsafe.Pointer(&size)))
+	return r == 0 && v == 1
 }

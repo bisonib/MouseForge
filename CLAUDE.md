@@ -25,9 +25,10 @@ MouseForge is a Windows 11 mouse button remapper (an X-Mouse Button Control repl
 | `server.go` | Local HTTP server on 127.0.0.1 (random port, random token in the URL path) serving the UI + JSON API; opens the UI as an Edge `--app` window; start-with-Windows registry entry |
 | `update.go` | Asks the GitHub API for the latest release; asks the user "Update now?" and on Yes downloads MouseForge.exe from the release, swaps it in (running exe → `.old`) and restarts with `--updated` |
 | `tray.go` | Hidden window + tray icon + right-click menu |
+| `uiwindow.go` | Keeps the settings window from being resized narrower than the layout needs (1100 px with the full sidebar, 720 px with the compact one), by watching for the end of a resize |
 | `icons.go` | App icons for the UI (`api/icon?exe=…`): extracts the exe's icon as PNG, using paths remembered in `exePaths` |
 | `ui/index.html` | The whole settings UI (HTML/CSS/JS in one file, embedded with `go:embed`) |
-| `assets/` | Icons (embedded) |
+| `assets/` | `app.ico` (exe icon), `icon.png` (window/favicon + in-app logo), `tray-{on,off}-{dark,light}.ico` (tray: light logo for a dark taskbar and vice versa, chosen from the registry's `SystemUsesLightTheme`) |
 | `rsrc.rc` | Exe icon + version info, compiled with windres into a `.syso` |
 
 Key design points:
